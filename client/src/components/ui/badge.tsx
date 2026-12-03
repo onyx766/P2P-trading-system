@@ -6,22 +6,21 @@ interface BadgeProps extends ComponentProps<'span'> {
   tone?: Tone
   /** Show a small coloured dot before the label. */
   dot?: boolean
-  /** Make the dot pulse, for states that are in progress. */
+  /** Kept for callers that pass it. Dots are static now: nothing on the desk blinks. */
   pulse?: boolean
+  /** A dashed border marks something that is not the real thing (demo mode), as EXAMPLE does on the landing page. */
+  dashed?: boolean
 }
 
-export function Badge({ tone = 'slate', dot, pulse, className, children, ...props }: BadgeProps) {
+/** A tag: mono capitals at 11px in a 2px-radius box with 2px by 6px padding (20px high), the same box as the
+    landing page's Tag. A solid border is a real state. */
+export function Badge({ tone = 'neutral', dot, pulse: _pulse, dashed, className, children, ...props }: BadgeProps) {
   return (
     <span
-      className={cn('inline-flex h-6 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border px-2.5 text-xs font-semibold', TONE_CLASS[tone], className)}
+      className={cn('mono-caps inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-sm border px-1.5 py-0.5 leading-[14px]', dashed && 'border-dashed', TONE_CLASS[tone], className)}
       {...props}
     >
-      {dot && (
-        <span className="relative flex size-1.5" aria-hidden>
-          {pulse && <span className={cn('absolute inline-flex size-full animate-ping rounded-full opacity-70', TONE_DOT[tone])} />}
-          <span className={cn('relative inline-flex size-1.5 rounded-full', TONE_DOT[tone])} />
-        </span>
-      )}
+      {dot && <span className={cn('size-1.5 rounded-full', TONE_DOT[tone])} aria-hidden />}
       {children}
     </span>
   )

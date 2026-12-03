@@ -12,7 +12,7 @@ export function Tooltip({ label, children, side = 'top' }: { label: ReactNode; c
         <Primitive.Content
           side={side}
           sideOffset={6}
-          className="z-50 max-w-72 rounded-lg border bg-popover px-2.5 py-1.5 text-xs leading-snug text-popover-foreground shadow-lg animate-in fade-in-0 zoom-in-95"
+          className="z-50 max-w-72 rounded-sm border border-rule bg-popover px-2.5 py-1.5 text-xs leading-snug text-popover-foreground shadow-overlay animate-in fade-in-0"
         >
           {label}
         </Primitive.Content>

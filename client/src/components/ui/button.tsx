@@ -4,26 +4,33 @@ import { Slot } from 'radix-ui'
 import type { ComponentProps } from 'react'
 import { cn } from '@/lib/utils'
 
+// Flat buttons with a 4px radius. No glow, no sweep: the only change on hover is the fill.
+// "default" is the ledger-green primary and means "your move"; use it once per panel.
 export const buttonVariants = cva(
-  "inline-flex shrink-0 cursor-pointer items-center justify-center gap-2 whitespace-nowrap rounded-lg text-sm font-semibold outline-none transition-[color,background-color,border-color,box-shadow,opacity] focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+  "inline-flex shrink-0 cursor-pointer items-center justify-center gap-2 whitespace-nowrap rounded-md text-sm font-medium transition-colors duration-[120ms] ease-[cubic-bezier(0.2,0,0,1)] disabled:pointer-events-none disabled:opacity-45 aria-disabled:pointer-events-none aria-disabled:opacity-45 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
   {
     variants: {
       variant: {
-        default: 'btn-sweep bg-primary text-primary-foreground shadow-[0_0_24px_-6px_var(--primary)] hover:bg-primary/90',
-        outline: 'border border-input bg-background/40 text-foreground hover:border-primary/45 hover:bg-accent',
-        secondary: 'bg-secondary text-secondary-foreground hover:bg-accent',
-        ghost: 'text-foreground/85 hover:bg-accent/70 hover:text-foreground',
-        destructive: 'bg-destructive text-white shadow-[0_0_22px_-8px_var(--destructive)] hover:bg-destructive/90 focus-visible:ring-destructive/40',
-        danger: 'border border-destructive/45 bg-destructive/5 text-rose-300 hover:bg-destructive/15 focus-visible:ring-destructive/40',
-        link: 'h-auto rounded-sm px-0 text-primary underline-offset-4 hover:underline',
+        // Disabled, the primary goes flat grey rather than a faded green: green always means it can be pressed.
+        default: 'bg-ledger text-ledger-ink hover:bg-ledger-hover disabled:bg-surface-3 disabled:text-ink-3 disabled:opacity-100 aria-disabled:bg-surface-3 aria-disabled:text-ink-3 aria-disabled:opacity-100',
+        outline: 'border border-rule-strong text-ink hover:bg-surface-2 active:bg-surface-3',
+        secondary: 'bg-surface-2 text-ink hover:bg-surface-3',
+        ghost: 'text-ink-2 hover:bg-surface-2 hover:text-ink active:bg-surface-3',
+        // Disabled, it goes flat grey like the primary: a faded red reads as a muddy maroon.
+        destructive: 'bg-negative text-background hover:bg-negative/90 focus-visible:outline-negative disabled:bg-surface-3 disabled:text-ink-3 disabled:opacity-100 aria-disabled:bg-surface-3 aria-disabled:text-ink-3 aria-disabled:opacity-100',
+        danger: 'border border-negative/60 text-negative hover:border-negative hover:bg-surface-2 focus-visible:outline-negative',
+        link: 'h-auto rounded-sm px-0 font-normal text-ink underline decoration-rule-strong underline-offset-4 hover:text-ledger hover:decoration-ledger',
       },
+      // The small sizes are drawn under 44px; an invisible ::after grows what can be touched to 44px.
       size: {
-        sm: 'h-9 px-3.5',
-        md: 'h-10 px-4.5',
-        lg: 'h-12 px-6 text-base',
-        xl: 'h-14 rounded-xl px-7 text-lg [&_svg:not([class*="size-"])]:size-5',
-        icon: 'size-9',
-        'icon-sm': 'size-8',
+        // 32px: for a button inside a table row (the bid ladder's Accept).
+        xs: 'relative h-8 px-3 after:absolute after:inset-x-0 after:-inset-y-1.5',
+        sm: 'relative h-9 px-3.5 after:absolute after:inset-x-0 after:-inset-y-1',
+        md: 'h-11 px-4.5',
+        lg: 'h-12 px-6 text-[15px]',
+        xl: 'h-14 px-7 text-base [&_svg:not([class*="size-"])]:size-5',
+        icon: 'relative size-9 after:absolute after:-inset-1',
+        'icon-sm': 'relative size-8 after:absolute after:-inset-1.5',
       },
     },
     compoundVariants: [{ variant: 'link', class: 'h-auto px-0' }],

@@ -1,9 +1,11 @@
+import { CircleAlert } from 'lucide-react'
 import type { ComponentProps, ReactNode } from 'react'
 import { useId } from 'react'
 import { cn } from '@/lib/utils'
 
+// 44px high, 4px radius, a 1px border strong enough to read as a field. Focus is the global 2px ledger outline.
 export const inputClass =
-  'h-11 w-full min-w-0 rounded-lg border border-input bg-background/40 px-3.5 text-[15px] text-foreground outline-none transition-[border-color,box-shadow] placeholder:text-muted-foreground/65 focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/30 disabled:cursor-not-allowed disabled:opacity-60 aria-invalid:border-destructive aria-invalid:focus-visible:ring-destructive/25'
+  'h-11 w-full min-w-0 rounded-md border border-input bg-background px-3 text-[15px] text-ink transition-colors duration-[120ms] placeholder:text-ink-3 hover:border-ink-3 focus-visible:border-ink-3 disabled:cursor-not-allowed disabled:border-rule disabled:text-ink-3 disabled:hover:border-rule aria-invalid:border-negative aria-invalid:focus-visible:outline-negative'
 
 export function Input({ className, type = 'text', ...props }: ComponentProps<'input'>) {
   return <input type={type} className={cn(inputClass, className)} {...props} />
@@ -18,13 +20,13 @@ export function InputWithSuffix({ suffix, className, ...props }: ComponentProps<
   return (
     <div className="relative">
       <Input className={cn('pr-16', className)} {...props} />
-      <span className="pointer-events-none absolute inset-y-0 right-3.5 flex items-center text-sm font-medium text-muted-foreground">{suffix}</span>
+      <span className="mono-caps pointer-events-none absolute inset-y-0 right-3 flex items-center text-ink-3">{suffix}</span>
     </div>
   )
 }
 
 export function Label({ className, ...props }: ComponentProps<'label'>) {
-  return <label className={cn('text-sm font-medium text-foreground/90', className)} {...props} />
+  return <label className={cn('text-[13px] font-medium text-ink', className)} {...props} />
 }
 
 interface FieldProps {
@@ -48,12 +50,16 @@ export function Field({ label, hint, error, aside, className, children }: FieldP
     <div className={cn('grid content-start gap-1.5', className)}>
       <div className="flex items-baseline justify-between gap-3">
         <Label htmlFor={id}>{label}</Label>
-        {aside && <span className="text-xs text-muted-foreground">{aside}</span>}
+        {aside && <span className="text-xs text-ink-3">{aside}</span>}
       </div>
       {children({ id, 'aria-describedby': describedBy, 'aria-invalid': error ? true : undefined })}
       {error
-        ? <p id={`${id}-error`} role="alert" className="text-[13px] text-rose-300">{error}</p>
-        : hint && <p id={`${id}-hint`} className="text-[13px] leading-snug text-muted-foreground">{hint}</p>}
+        ? (
+          <p id={`${id}-error`} role="alert" className="flex gap-1.5 text-[13px] leading-snug text-negative">
+            <CircleAlert className="mt-0.5 size-3.5 shrink-0" aria-hidden />{error}
+          </p>
+        )
+        : hint && <p id={`${id}-hint`} className="text-[13px] leading-snug text-ink-2">{hint}</p>}
     </div>
   )
 }
