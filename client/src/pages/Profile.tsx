@@ -9,6 +9,7 @@ import { ChainIcon } from '@/components/brand/tokens'
 import { Notice } from '@/components/feedback'
 import { PageHeader, Title } from '@/components/PageHeader'
 import { AccountStatusBadge } from '@/components/StatusBadge'
+import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
 import { Field, Input } from '@/components/ui/input'
@@ -56,7 +57,7 @@ export default function Profile() {
 
   const address = (chain: Chain, name: 'ethAddress' | 'solAddress') => (
     <Field
-      label={<span className="inline-flex items-center gap-2"><ChainIcon chain={chain} className="size-5" /> {CHAINS[chain].label} address</span>}
+      label={<span className="inline-flex items-center gap-2"><ChainIcon chain={chain} className="size-3.5" /> {CHAINS[chain].label} address</span>}
       error={errors[name]?.message}
     >
       {(a11y) => (
@@ -69,19 +70,19 @@ export default function Profile() {
   )
 
   return (
-    <div className="animate-page-in mx-auto max-w-2xl">
+    <div className="mx-auto max-w-2xl">
       <Title>Profile</Title>
       <PageHeader title="Profile" description="Your account, wallet addresses and notifications." />
 
       <Card className="mb-6">
         <CardContent className="flex items-center gap-4">
-          <span className="grid size-14 shrink-0 place-items-center rounded-full bg-linear-to-br from-primary/90 to-cyan-600 text-lg font-bold text-primary-foreground">{initials(user.name)}</span>
+          <span className="num grid size-12 shrink-0 place-items-center rounded-md bg-surface-3 text-base font-medium text-ink" aria-hidden>{initials(user.name)}</span>
           <div className="min-w-0 flex-1">
-            <p className="truncate text-lg font-semibold">{user.name}</p>
-            <p className="truncate text-sm text-muted-foreground">{user.email}</p>
+            <p className="truncate text-base font-semibold text-ink">{user.name}</p>
+            <p className="truncate text-sm text-ink-2">{user.email}</p>
           </div>
           <div className="flex flex-col items-end gap-1.5">
-            <span className="inline-flex h-6 items-center rounded-full bg-primary/15 px-2.5 text-xs font-semibold uppercase tracking-wide text-primary">{ROLE[user.role]}</span>
+            <Badge>{ROLE[user.role]}</Badge>
             <AccountStatusBadge status={user.status} />
           </div>
         </CardContent>
@@ -106,10 +107,10 @@ export default function Profile() {
               <Controller
                 control={control} name="notify"
                 render={({ field }) => (
-                  <label className="flex cursor-pointer items-center justify-between gap-4 rounded-xl border bg-background/40 p-4">
+                  <label className="flex cursor-pointer items-center justify-between gap-4 rounded-md border border-rule bg-background px-4 py-3.5">
                     <span>
-                      <span className="block text-sm font-medium">Email me about orders and bids</span>
-                      <span className="mt-0.5 block text-[13px] text-muted-foreground">
+                      <span className="block text-sm font-medium text-ink">Email me about orders and bids</span>
+                      <span className="mt-0.5 block text-[13px] text-ink-2">
                         {user.role === 'trader' ? 'New orders to bid on, wins, and when to deliver.' : user.role === 'admin' ? 'Server start-up alerts.' : 'New bids, deliveries and anything that needs you.'}
                       </span>
                     </span>
@@ -125,7 +126,7 @@ export default function Profile() {
               </Field>
             </Section>
 
-            <div className="flex flex-wrap items-center gap-3 border-t pt-6">
+            <div className="flex flex-wrap items-center gap-3 border-t border-rule pt-6">
               <Button type="submit" loading={save.isPending} disabled={!isDirty}>{!save.isPending && <Save />} Save changes</Button>
               {isDirty && <Button variant="ghost" onClick={() => reset()} disabled={save.isPending}>Discard</Button>}
             </div>
@@ -140,8 +141,8 @@ function Section({ title, description, children }: { title: string; description?
   return (
     <section className="grid gap-4">
       <div>
-        <h2 className="text-base font-semibold">{title}</h2>
-        {description && <p className="mt-1 text-[13px] leading-snug text-muted-foreground">{description}</p>}
+        <h2 className="text-base font-semibold text-ink">{title}</h2>
+        {description && <p className="mt-1 text-[13px] leading-snug text-ink-2">{description}</p>}
       </div>
       {children}
     </section>

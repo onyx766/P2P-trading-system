@@ -4,18 +4,19 @@ import { LogoMark } from '@/components/brand/Logo'
 import { Title } from '@/components/PageHeader'
 import { Button } from '@/components/ui/button'
 
+/** A full-page message on plain graphite: the mark, the code in mono, what happened, and the ways out. */
 function Shell({ code, title, text, retry }: { code: string; title: string; text: string; retry?: boolean }) {
   return (
-    <div className="bg-space relative isolate grid min-h-dvh place-items-center px-6 py-16">
+    <div className="grid min-h-dvh place-items-center bg-background px-6 py-16">
       <Title>{title}</Title>
-      <div className="glass w-full max-w-md rounded-2xl p-8 text-center sm:p-10">
-        <LogoMark className="mx-auto size-11" />
-        <p className="text-shimmer mt-5 text-6xl font-extrabold tracking-tight tabular-nums">{code}</p>
-        <h1 className="mt-3 text-xl font-bold">{title}</h1>
-        <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{text}</p>
-        <div className="mt-6 flex flex-wrap justify-center gap-3">
-          {retry && <Button variant="outline" onClick={() => window.location.reload()}><RotateCw /> Reload</Button>}
+      <div className="w-full max-w-md">
+        <LogoMark className="size-8" />
+        <p className="num mt-10 text-[3.5rem] font-medium leading-none tracking-[-0.04em] text-ink">{code}</p>
+        <h1 className="page-title mt-5 border-t border-rule pt-5 text-[1.75rem] text-ink">{title}</h1>
+        <p className="mt-2 text-[15px] leading-relaxed text-ink-2">{text}</p>
+        <div className="mt-8 flex flex-wrap gap-3">
           <Button asChild><Link to="/"><Compass /> Back to start</Link></Button>
+          {retry && <Button variant="outline" onClick={() => window.location.reload()}><RotateCw /> Reload</Button>}
         </div>
       </div>
     </div>

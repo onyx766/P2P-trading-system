@@ -1,13 +1,11 @@
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useMutation } from '@tanstack/react-query'
-import { ArrowLeftRight, ArrowRight, Check, Mail, TrendingUp, UserPlus, UserRound, type LucideIcon } from 'lucide-react'
 import { useForm, useWatch } from 'react-hook-form'
-import { Link, useNavigate } from 'react-router'
+import { useNavigate, useSearchParams } from 'react-router'
 import { z } from 'zod'
-import { IconInput, PasswordInput } from '@/components/auth-fields'
+import { AuthField, PasswordInput } from '@/components/auth-fields'
 import { Notice } from '@/components/feedback'
 import { AuthLayout } from '@/components/layout/AuthLayout'
-import { Title } from '@/components/PageHeader'
 import { Button } from '@/components/ui/button'
 import { api } from '@/lib/api'
 import { errorMessage } from '@/lib/query'
@@ -22,17 +20,19 @@ const schema = z.object({
 })
 type Values = z.infer<typeof schema>
 
-const ROLES: { value: Values['role']; icon: LucideIcon; title: string; text: string }[] = [
-  { value: 'user', icon: ArrowLeftRight, title: 'Swap my USDT', text: 'Post orders and pick the best bid.' },
-  { value: 'trader', icon: TrendingUp, title: 'Fill orders', text: 'Bid on orders and earn the spread.' },
+const ROLES: { value: Values['role']; title: string; text: string }[] = [
+  { value: 'user', title: 'Swap my USDT', text: 'post orders and pick the best bid' },
+  { value: 'trader', title: 'Fill orders', text: 'bid on orders and earn the spread' },
 ]
 
+/** The sign-up page. `?role=trader` (the landing page's trader buttons) preselects the trader row. */
 export default function Register() {
   const navigate = useNavigate()
+  const [params] = useSearchParams()
   const signUp = useMutation({ mutationFn: api.register, meta: { auth: true } })
   const { register, handleSubmit, control, formState: { errors } } = useForm<Values>({
     resolver: zodResolver(schema),
-    defaultValues: { name: '', email: '', password: '', role: 'user' },
+    defaultValues: { name: '', email: '', password: '', role: params.get('role') === 'trader' ? 'trader' : 'user' },
   })
   const role = useWatch({ control, name: 'role' })
 
@@ -41,60 +41,48 @@ export default function Register() {
   }))
 
   return (
-    <AuthLayout switchTo={{ prompt: 'Already registered?', label: 'Sign In', to: '/login' }}>
-      <Title>Create account</Title>
-      <h1 className="text-3xl font-extrabold tracking-tight sm:text-4xl">Create Account</h1>
-      <p className="mt-2 text-lg text-muted-foreground">Start swapping USDT across chains</p>
+    <AuthLayout title="Create account" switchTo={{ prompt: 'Already registered?', label: 'Sign in', to: '/login' }}>
+      {signUp.isError && <Notice tone="danger" role="alert" className="mb-6"><span className="text-negative">{errorMessage(signUp.error)}</span></Notice>}
 
-      {signUp.isError && <Notice tone="danger" role="alert" className="mt-6">{errorMessage(signUp.error)}</Notice>}
-
-      <form onSubmit={onSubmit} noValidate className="mt-8 space-y-5">
+      <form onSubmit={onSubmit} noValidate className="grid gap-5">
         <fieldset>
-          <legend className="mb-2.5 text-sm font-medium text-foreground/90">I want to</legend>
-          <div className="grid gap-3 sm:grid-cols-2">
-            {ROLES.map(({ value, icon: Icon, title, text }) => {
+          <legend className="mb-2 text-[13px] font-medium leading-[1.3] text-ink">I want to</legend>
+          {/* Two ruled radio rows. The chosen one carries the 2px ledger rule on its left edge (your move). */}
+          <div className="border-y border-rule">
+            {ROLES.map(({ value, title, text }) => {
               const selected = role === value
               return (
                 <label
                   key={value}
                   className={cn(
-                    'relative flex cursor-pointer gap-3 rounded-xl border p-3.5 transition-[border-color,background-color,box-shadow] has-focus-visible:ring-[3px] has-focus-visible:ring-ring/40',
-                    selected ? 'border-primary/70 bg-primary/[0.08] shadow-[0_0_24px_-10px_var(--primary)]' : 'border-input bg-background/40 hover:border-primary/35',
+                    'flex min-h-14 cursor-pointer items-center gap-3 border-l-2 py-3 pl-3.5 pr-3 transition-colors duration-[120ms] not-first:border-t not-first:border-t-rule',
+                    selected ? 'border-l-ledger bg-surface-1' : 'border-l-transparent hover:bg-surface-1',
                   )}
                 >
-                  <input type="radio" value={value} className="sr-only" {...register('role')} />
-                  <span className={cn('grid size-9 shrink-0 place-items-center rounded-lg', selected ? 'bg-primary text-primary-foreground' : 'bg-accent text-foreground/80')}>
-                    <Icon className="size-[18px]" aria-hidden />
+                  <input
+                    type="radio"
+                    value={value}
+                    className="size-4 shrink-0 cursor-pointer appearance-none rounded-full border border-rule-strong bg-background transition-[border-color,box-shadow] duration-[120ms] checked:border-ink checked:bg-ink checked:shadow-[inset_0_0_0_3px_var(--surface-1)]"
+                    {...register('role')}
+                  />
+                  <span className="text-pretty text-sm leading-[1.45] text-ink-2">
+                    <span className="font-medium text-ink">{title}</span>: {text}
                   </span>
-                  <span className="min-w-0">
-                    <span className="block text-sm font-semibold">{title}</span>
-                    <span className="mt-0.5 block text-[13px] leading-snug text-muted-foreground">{text}</span>
-                  </span>
-                  {selected && <Check className="absolute right-3 top-3 size-4 text-primary" aria-hidden />}
                 </label>
               )
             })}
           </div>
           {role === 'trader' && (
-            <p className="mt-2.5 text-[13px] leading-snug text-amber-200/90">Trader accounts are reviewed by an admin before the first sign-in.</p>
+            <p className="mt-2.5 text-[13px] leading-[1.45] text-caution">Trader accounts are reviewed by an admin before the first sign-in.</p>
           )}
         </fieldset>
 
-        <IconInput icon={UserRound} label="Name" autoComplete="name" placeholder="Name" autoFocus error={errors.name?.message} {...register('name')} />
-        <IconInput icon={Mail} label="Email address" type="email" autoComplete="email" placeholder="Email address" error={errors.email?.message} {...register('email')} />
-        <PasswordInput autoComplete="new-password" placeholder="Password" hint="At least 8 characters." error={errors.password?.message} {...register('password')} />
+        <AuthField label="Name" autoComplete="name" autoFocus error={errors.name?.message} {...register('name')} />
+        <AuthField label="Email address" type="email" autoComplete="email" error={errors.email?.message} {...register('email')} />
+        <PasswordInput autoComplete="new-password" hint="At least 8 characters." error={errors.password?.message} {...register('password')} />
 
-        <Button type="submit" size="xl" className="w-full" loading={signUp.isPending}>
-          {!signUp.isPending && <UserPlus />} Create Account
-        </Button>
+        <Button type="submit" size="md" className="mt-1 w-full" loading={signUp.isPending}>Create account</Button>
       </form>
-
-      <p className="mt-8 border-t pt-6 text-center text-sm text-foreground/85">
-        Already registered?
-        <Link to="/login" className="ml-1 inline-flex items-center gap-1 rounded-sm font-semibold text-primary outline-none hover:underline focus-visible:ring-[3px] focus-visible:ring-ring/50">
-          Sign In <ArrowRight className="size-4" aria-hidden />
-        </Link>
-      </p>
     </AuthLayout>
   )
 }

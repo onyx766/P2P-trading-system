@@ -1,13 +1,11 @@
 import { zodResolver } from '@hookform/resolvers/zod'
-import { ArrowRight, LogIn, Mail } from 'lucide-react'
 import { useForm } from 'react-hook-form'
-import { Link, useLocation, useSearchParams } from 'react-router'
+import { useLocation, useSearchParams } from 'react-router'
 import { z } from 'zod'
-import { IconInput, PasswordInput } from '@/components/auth-fields'
+import { AuthField, PasswordInput } from '@/components/auth-fields'
 import { Notice } from '@/components/feedback'
 import { AuthLayout } from '@/components/layout/AuthLayout'
 import { safeNext } from '@/components/layout/guards'
-import { Title } from '@/components/PageHeader'
 import { Button } from '@/components/ui/button'
 import { useLogin } from '@/hooks/use-session'
 import { errorMessage } from '@/lib/query'
@@ -22,6 +20,7 @@ type Values = z.infer<typeof schema>
 /** What the sign-up page hands over after creating an account. */
 export interface LoginHandoff { notice?: string; email?: string }
 
+/** The sign-in page. */
 export default function Login() {
   const login = useLogin()
   const [params] = useSearchParams()
@@ -35,37 +34,24 @@ export default function Login() {
   const onSubmit = handleSubmit((values) => login.mutate(values))
 
   return (
-    <AuthLayout switchTo={{ prompt: "Don't have an account?", label: 'Sign Up', to: '/register' }}>
-      <Title>Sign in</Title>
-      <h1 className="text-3xl font-extrabold tracking-tight sm:text-4xl">Welcome Back</h1>
-      <p className="mt-2 text-lg text-muted-foreground">Sign in to your P2P Swap account</p>
-
+    <AuthLayout title="Sign in" switchTo={{ prompt: "Don't have an account?", label: 'Create account', to: '/register' }}>
       {login.isError
-        ? <Notice tone="danger" role="alert" className="mt-6">{errorMessage(login.error)}</Notice>
+        ? <Notice tone="danger" role="alert" className="mb-6"><span className="text-negative">{errorMessage(login.error)}</span></Notice>
         : handoff.notice
-          ? <Notice tone="success" role="status" className="mt-6">{handoff.notice}</Notice>
-          : cameFrom && <Notice tone="info" role="status" className="mt-6">Please sign in to continue.</Notice>}
+          ? <Notice tone="success" role="status" className="mb-6">{handoff.notice}</Notice>
+          : cameFrom && <Notice tone="info" role="status" className="mb-6">Please sign in to continue.</Notice>}
 
-      <form onSubmit={onSubmit} noValidate className="mt-8 space-y-5">
-        <IconInput icon={Mail} label="Email address" type="email" autoComplete="email" placeholder="Email address" autoFocus={!handoff.email} error={errors.email?.message} {...register('email')} />
-        <PasswordInput autoComplete="current-password" placeholder="Password" autoFocus={!!handoff.email} error={errors.password?.message} {...register('password')} />
+      <form onSubmit={onSubmit} noValidate className="grid gap-5">
+        <AuthField label="Email address" type="email" autoComplete="email" autoFocus={!handoff.email} error={errors.email?.message} {...register('email')} />
+        <PasswordInput autoComplete="current-password" autoFocus={!!handoff.email} error={errors.password?.message} {...register('password')} />
 
-        <label className="flex w-fit cursor-pointer items-center gap-3 text-sm">
-          <input type="checkbox" className="size-5 cursor-pointer rounded accent-primary" {...register('remember')} />
+        <label className="flex w-fit cursor-pointer items-center gap-2.5 text-sm text-ink-2">
+          <input type="checkbox" className="size-4 cursor-pointer rounded-[2px] accent-ledger" {...register('remember')} />
           Remember me
         </label>
 
-        <Button type="submit" size="xl" className="w-full" loading={login.isPending}>
-          {!login.isPending && <LogIn />} Sign In
-        </Button>
+        <Button type="submit" size="md" className="mt-1 w-full" loading={login.isPending}>Sign in</Button>
       </form>
-
-      <p className="mt-8 border-t pt-6 text-center text-sm text-foreground/85">
-        Don't have an account?
-        <Link to="/register" className="ml-1 inline-flex items-center gap-1 rounded-sm font-semibold text-primary outline-none hover:underline focus-visible:ring-[3px] focus-visible:ring-ring/50">
-          Sign Up <ArrowRight className="size-4" aria-hidden />
-        </Link>
-      </p>
     </AuthLayout>
   )
 }
