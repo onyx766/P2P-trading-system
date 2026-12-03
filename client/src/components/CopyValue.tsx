@@ -4,15 +4,16 @@ import { shorten } from '@/lib/format'
 import { cn } from '@/lib/utils'
 import { Tooltip } from './ui/tooltip'
 
+// Drawn 28px square; the invisible ::after makes it 44px tall to the touch.
 const iconButton =
-  'grid size-7 shrink-0 place-items-center rounded-md text-muted-foreground outline-none transition-colors hover:bg-accent hover:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring/50'
+  'relative grid size-7 shrink-0 place-items-center rounded-sm text-ink-3 transition-colors duration-[120ms] hover:bg-surface-3 hover:text-ink after:absolute after:-inset-x-1 after:-inset-y-2'
 
 export function CopyButton({ value, label = 'Copy', className }: { value: string; label?: string; className?: string }) {
   const { copied, copy } = useCopy()
   return (
     <Tooltip label={copied ? 'Copied' : label}>
       <button type="button" onClick={() => copy(value)} className={cn(iconButton, className)} aria-label={copied ? 'Copied' : label}>
-        {copied ? <Check className="size-3.5 text-primary" /> : <Copy className="size-3.5" />}
+        {copied ? <Check className="size-3.5 text-ink" /> : <Copy className="size-3.5" />}
       </button>
     </Tooltip>
   )
@@ -32,8 +33,9 @@ interface CopyValueProps {
 /** An address or transaction hash in monospace with a copy button (and an explorer link when there is one). */
 export function CopyValue({ value, what = 'value', short, href, className }: CopyValueProps) {
   return (
-    <span className={cn('inline-flex max-w-full items-center gap-1', className)}>
-      <span className="min-w-0 break-all font-mono text-[13px] leading-snug" title={short ? value : undefined}>
+    <span className={cn('inline-flex max-w-full items-center gap-2', className)}>
+      {/* A full value that has to wrap is split into even lines, never a long line and a 3-letter orphan. */}
+      <span className={cn('num min-w-0 break-all text-[13px] leading-snug', !short && 'text-balance')} title={short ? value : undefined}>
         {short ? shorten(value) : value}
       </span>
       <CopyButton value={value} label={`Copy ${what}`} />
@@ -48,11 +50,11 @@ export function CopyValue({ value, what = 'value', short, href, className }: Cop
   )
 }
 
-/** A full address in a bordered box with a copy button: for "send funds here" moments. */
+/** A full address in a ruled box with a copy button: for "send funds here" moments. */
 export function AddressBox({ value, what = 'address', className }: { value: string; what?: string; className?: string }) {
   return (
-    <div className={cn('flex items-center gap-2 rounded-lg border bg-background/50 py-2 pl-3.5 pr-2', className)}>
-      <span className="min-w-0 flex-1 break-all font-mono text-[13px] leading-relaxed">{value}</span>
+    <div className={cn('flex items-center gap-2 rounded-md border border-rule-strong bg-background py-1.5 pl-3 pr-1.5', className)}>
+      <span className="num min-w-0 flex-1 break-all text-balance text-[13px] leading-relaxed text-ink">{value}</span>
       <CopyButton value={value} label={`Copy ${what}`} className="size-8" />
     </div>
   )

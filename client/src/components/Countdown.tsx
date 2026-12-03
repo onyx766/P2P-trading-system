@@ -22,12 +22,12 @@ interface CountdownProps {
   className?: string
 }
 
-/** A live "14:32" style countdown. Turns amber under five minutes and red under one. */
+/** A live "14:32" style countdown in mono figures. Turns caution under five minutes and negative under one. */
 export function Countdown({ to, doneLabel = 'Time is up', icon, tip, className }: CountdownProps) {
   const ms = useRemaining(to)
-  const urgency = ms === 0 ? 'text-muted-foreground' : ms < 60_000 ? 'text-rose-300' : ms < 5 * 60_000 ? 'text-amber-300' : ''
+  const urgency = ms === 0 ? 'text-ink-3' : ms < 60_000 ? 'text-negative' : ms < 5 * 60_000 ? 'text-caution' : ''
   const clock = (
-    <time dateTime={to} className={cn('inline-flex items-center gap-1.5 whitespace-nowrap tabular-nums', urgency, className)} tabIndex={tip ? 0 : undefined}>
+    <time dateTime={to} className={cn('num inline-flex items-center gap-1.5 whitespace-nowrap rounded-sm', className, urgency)} tabIndex={tip ? 0 : undefined}>
       {icon && <Clock className="size-3.5 shrink-0" aria-hidden />}
       {ms === 0 ? doneLabel : formatRemaining(ms)}
     </time>

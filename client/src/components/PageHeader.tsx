@@ -20,15 +20,15 @@ export function PageHeader({ title, description, actions, back, className }: Pag
       {back && (
         <Link
           to={back.to}
-          className="-ml-1 mb-3 inline-flex items-center gap-1.5 rounded-md px-1 text-sm text-muted-foreground outline-none transition-colors hover:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring/50"
+          className="-ml-1 mb-3 inline-flex items-center gap-1.5 rounded-sm px-1 text-[13px] text-ink-3 transition-colors duration-[120ms] hover:text-ink"
         >
           <ArrowLeft className="size-4" aria-hidden /> {back.label}
         </Link>
       )}
-      <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
+      <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-4">
         <div className="min-w-0">
-          <h1 className="text-2xl font-bold tracking-tight sm:text-[1.75rem]">{title}</h1>
-          {description && <p className="mt-1 text-sm text-muted-foreground sm:text-[15px]">{description}</p>}
+          <h1 className="page-title text-[1.5rem] text-ink sm:text-[1.75rem]">{title}</h1>
+          {description && <p className="mt-1.5 max-w-2xl text-sm leading-normal text-ink-2">{description}</p>}
         </div>
         {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}
       </div>

@@ -1,10 +1,10 @@
-import { Eye, EyeOff, Lock, type LucideIcon } from 'lucide-react'
+import { CircleAlert, Eye, EyeOff } from 'lucide-react'
 import { useId, useState, type ComponentProps, type ReactNode } from 'react'
+import { inputClass } from '@/components/ui/input'
 import { cn } from '@/lib/utils'
 
-interface IconInputProps extends ComponentProps<'input'> {
-  icon: LucideIcon
-  /** Read by screen readers; the placeholder is the visible prompt. */
+interface AuthFieldProps extends ComponentProps<'input'> {
+  /** The visible label above the field (also its accessible name). */
   label: string
   error?: string
   /** Help text under the field, shown while there is no error. */
@@ -13,41 +13,39 @@ interface IconInputProps extends ComponentProps<'input'> {
   trailing?: ReactNode
 }
 
-/** The large input used on the sign-in and sign-up cards: icon on the left, message underneath. */
-export function IconInput({ icon: Icon, label, error, hint, trailing, className, ...props }: IconInputProps) {
+/** One field of the sign-in and sign-up forms: label above, a 44px input, then the error or hint underneath. */
+export function AuthField({ label, error, hint, trailing, className, ...props }: AuthFieldProps) {
   const id = useId()
   const describedBy = error ? `${id}-error` : hint ? `${id}-hint` : undefined
   return (
-    <div>
+    <div className="grid gap-1.5">
+      <label htmlFor={id} className="w-fit text-[13px] font-medium leading-[1.3] text-ink">{label}</label>
       <div className="relative">
-        <label htmlFor={id} className="sr-only">{label}</label>
-        <span className="pointer-events-none absolute inset-y-0 left-4 flex items-center text-foreground/80"><Icon className="size-5" aria-hidden /></span>
         <input
           id={id}
           aria-invalid={error ? true : undefined}
           aria-describedby={describedBy}
-          className={cn(
-            'h-14 w-full rounded-xl border border-input bg-background/40 pl-13 pr-4 text-base outline-none transition-[border-color,box-shadow] placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/40 aria-invalid:border-destructive aria-invalid:focus-visible:ring-destructive/30',
-            trailing && 'pr-14',
-            className,
-          )}
+          className={cn(inputClass, 'max-md:text-base', trailing && 'pr-12', className)}
           {...props}
         />
         {trailing}
       </div>
       {error
-        ? <p id={`${id}-error`} role="alert" className="mt-1.5 pl-1 text-[13px] text-rose-300">{error}</p>
-        : hint && <p id={`${id}-hint`} className="mt-1.5 pl-1 text-[13px] text-muted-foreground">{hint}</p>}
+        ? (
+          <p id={`${id}-error`} role="alert" className="flex gap-1.5 text-[13px] leading-[1.45] text-negative">
+            <CircleAlert className="mt-[2px] size-3.5 shrink-0" aria-hidden />{error}
+          </p>
+        )
+        : hint && <p id={`${id}-hint`} className="text-[13px] leading-[1.45] text-ink-3">{hint}</p>}
     </div>
   )
 }
 
-/** Password input with a show/hide button. */
-export function PasswordInput({ label = 'Password', ...props }: Omit<IconInputProps, 'icon' | 'trailing' | 'type' | 'label'> & { label?: string }) {
+/** Password field with a show/hide button: the button is a control, so it stays inside the field. */
+export function PasswordInput({ label = 'Password', ...props }: Omit<AuthFieldProps, 'trailing' | 'type' | 'label'> & { label?: string }) {
   const [shown, setShown] = useState(false)
   return (
-    <IconInput
-      icon={Lock}
+    <AuthField
       label={label}
       type={shown ? 'text' : 'password'}
       trailing={
@@ -56,9 +54,9 @@ export function PasswordInput({ label = 'Password', ...props }: Omit<IconInputPr
           onClick={() => setShown((s) => !s)}
           aria-label={shown ? 'Hide password' : 'Show password'}
           aria-pressed={shown}
-          className="absolute inset-y-0 right-2 my-auto grid size-10 place-items-center rounded-lg text-muted-foreground outline-none hover:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring/50"
+          className="absolute inset-y-0 right-1 my-auto grid size-9 cursor-pointer place-items-center rounded-[3px] text-ink-3 transition-colors duration-[120ms] hover:text-ink focus-visible:outline-offset-0"
         >
-          {shown ? <Eye className="size-5" /> : <EyeOff className="size-5" />}
+          {shown ? <Eye className="size-4" aria-hidden /> : <EyeOff className="size-4" aria-hidden />}
         </button>
       }
       {...props}
