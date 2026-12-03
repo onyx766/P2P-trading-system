@@ -40,44 +40,55 @@ function useOrderAction<V = void>(id: number, mutationFn: (vars: V) => Promise<M
 
 // ── Layout ──
 
+// The panel is a ticket. Its tone is a 2px rule on the left edge: ledger green when the next move is the
+// viewer's, negative while the order is in dispute, none otherwise. No glow, no icon tile.
 type Tone = 'action' | 'waiting' | 'done' | 'warning' | 'closed'
-const TONE: Record<Tone, { card: string; icon: string }> = {
-  action: { card: 'border-primary/50 shadow-[0_0_44px_-18px_var(--primary)]', icon: 'bg-primary text-primary-foreground' },
-  waiting: { card: '', icon: 'bg-primary/10 text-primary' },
-  done: { card: 'border-emerald-400/35', icon: 'bg-emerald-400/15 text-emerald-300' },
-  warning: { card: 'border-orange-400/40', icon: 'bg-orange-400/15 text-orange-300' },
-  closed: { card: '', icon: 'bg-slate-400/10 text-slate-300' },
+const TONE: Record<Tone, { card: string; label: string }> = {
+  action: { card: 'border-l-2 border-l-ledger', label: 'text-ledger' },
+  waiting: { card: '', label: 'text-ink-3' },
+  done: { card: '', label: 'text-ink-3' },
+  warning: { card: 'border-l-2 border-l-negative', label: 'text-ink-3' },
+  closed: { card: '', label: 'text-ink-3' },
 }
+
+/** Amounts and durations inside a sentence: mono figures in ink. */
+const amt = 'num font-medium text-ink'
+/** A link inside a sentence. */
+const inlineLink = 'text-ink underline decoration-rule-strong underline-offset-4 transition-colors duration-[120ms] hover:text-ledger hover:decoration-ledger'
 
 function Panel({ tone, icon: Icon, title, children }: { tone: Tone; icon: LucideIcon; title: string; children: ReactNode }) {
   return (
     <Card className={TONE[tone].card} aria-labelledby="next-title">
-      <div className="flex gap-4 p-5 sm:gap-5 sm:p-6">
-        <span className={cn('grid size-11 shrink-0 place-items-center rounded-xl max-sm:hidden', TONE[tone].icon)}><Icon className="size-5" aria-hidden /></span>
-        <div className="min-w-0 flex-1">
-          <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">{tone === 'action' ? 'Your move' : 'What happens next'}</p>
-          <h2 id="next-title" className="mt-0.5 text-lg font-semibold tracking-tight">{title}</h2>
-          <div className="mt-2.5 grid gap-4 text-sm leading-relaxed text-foreground/85">{children}</div>
-        </div>
+      <div className="flex h-10 items-center gap-2 border-b border-rule px-5">
+        <Icon className="size-4 shrink-0 text-ink-3" aria-hidden />
+        <p className={cn('mono-caps', TONE[tone].label)}>{tone === 'action' ? 'Your move' : 'What happens next'}</p>
+      </div>
+      <div className="p-5 sm:px-6 sm:pb-6">
+        <h2 id="next-title" className="text-xl font-semibold tracking-[-0.01em] text-ink">{title}</h2>
+        <div className="mt-3 grid gap-4 text-sm leading-relaxed text-ink-2">{children}</div>
       </div>
     </Card>
   )
 }
 
+/** Secondary actions at the foot of a panel are ruled off from what is above them, unless the block above
+    already ends in a rule (a deadline row). */
+const foot = 'border-t border-rule pt-4 [[data-ruled]+&]:border-t-0 [[data-ruled]+&]:pt-0'
+
+/** A ruled row: what the clock is for on the left, the clock on the right. */
 function Deadline({ to, children }: { to: string; children: ReactNode }) {
   return (
-    <p className="flex flex-wrap items-center gap-x-2 gap-y-1 rounded-lg border bg-background/40 px-3 py-2 text-[13px] text-muted-foreground">
-      <Clock className="size-4 shrink-0" aria-hidden />
-      <span>{children}</span>
-      <Countdown to={to} tip className="text-sm font-semibold text-foreground" />
+    <p data-ruled className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 border-y border-rule py-2.5 text-[13px] text-ink-2">
+      <span className="inline-flex items-center gap-2"><Clock className="size-4 shrink-0 text-ink-3" aria-hidden />{children}</span>
+      <Countdown to={to} tip className="text-[15px] font-medium text-ink" />
     </p>
   )
 }
 
 function StepTitle({ n, children }: { n: number; children: ReactNode }) {
   return (
-    <p className="mb-2 flex gap-2.5 font-medium text-foreground">
-      <span className="grid size-5 shrink-0 translate-y-px place-items-center rounded-full bg-primary/15 text-[11px] font-bold text-primary">{n}</span>
+    <p className="mb-2 flex gap-3 font-medium text-ink">
+      <span className="num shrink-0 text-ink-3">{n}</span>
       <span>{children}</span>
     </p>
   )
@@ -109,7 +120,7 @@ function CancelOrder({ id }: { id: number }) {
   const [open, setOpen] = useState(false)
   const cancel = useOrderAction(id, () => api.cancel(id))
   return (
-    <div className="border-t pt-4">
+    <div className={foot}>
       <Button variant="danger" size="sm" onClick={() => setOpen(true)}><Ban /> Cancel order</Button>
       <ConfirmDialog
         open={open} onOpenChange={setOpen} title="Cancel this order?"
@@ -127,11 +138,11 @@ function DisputeBox({ id }: { id: number }) {
   const dispute = useOrderAction(id, () => api.dispute(id, reason.trim()), { inlineError: true })
   const panel = useId()
   return (
-    <div className="border-t pt-4">
+    <div className={foot}>
       {!open ? (
         <button
           type="button" onClick={() => setOpen(true)} aria-expanded={false} aria-controls={panel}
-          className="inline-flex items-center gap-2 rounded-sm text-[13px] font-medium text-muted-foreground outline-none transition-colors hover:text-rose-300 focus-visible:ring-[3px] focus-visible:ring-ring/50"
+          className="inline-flex min-h-6 items-center gap-2 rounded-sm text-[13px] text-ink-3 transition-colors duration-[120ms] hover:text-negative"
         >
           <Flag className="size-3.5" aria-hidden /> Something wrong? Open a dispute
         </button>
@@ -176,7 +187,7 @@ function OwnerPanel({ data }: { data: OrderDetail }) {
     case 'LOCKED':
       return (
         <Panel tone="waiting" icon={Hourglass} title="The trader is delivering">
-          <p>Your funds are locked in escrow. {win?.traderName ?? 'The trader'} is sending <b className="text-foreground">{fmt(win?.receiveAmount)} USDT</b> to your {to} address.</p>
+          <p>Your funds are locked in escrow. {win?.traderName ?? 'The trader'} is sending <b className={amt}>{fmt(win?.receiveAmount)} USDT</b> to your {to} address.</p>
           <Deadline to={o.expiresAt}>If nothing arrives, the order goes to an admin automatically in</Deadline>
           <DisputeBox id={o.id} />
         </Panel>
@@ -186,7 +197,7 @@ function OwnerPanel({ data }: { data: OrderDetail }) {
     case 'COMPLETED':
       return (
         <Panel tone="done" icon={CircleCheck} title="Trade completed">
-          <p>You received <b className="text-foreground">{fmt(win?.receiveAmount)} USDT</b> on {to}. Thanks for trading.</p>
+          <p>You received <b className={amt}>{fmt(win?.receiveAmount)} USDT</b> on {to}. Thanks for trading.</p>
           <div><Button asChild variant="outline" size="sm"><Link to="/orders/new">Post another order</Link></Button></div>
         </Panel>
       )
@@ -224,7 +235,7 @@ function LockFunds({ data }: { data: OrderDetail }) {
     <Panel tone="action" icon={LockKeyhole} title="Lock your funds in escrow">
       <Deadline to={o.expiresAt}>Lock within</Deadline>
       <div>
-        <StepTitle n={1}>Send exactly <b>{fmt(o.amount)} USDT</b> ({from.standard}) on <b>{from.label}</b> to the escrow address</StepTitle>
+        <StepTitle n={1}>Send exactly <b className={amt}>{fmt(o.amount)} USDT</b> ({from.standard}) on <b>{from.label}</b> to the escrow address</StepTitle>
         {escrowOk
           ? <AddressBox value={escrow} what="escrow address" />
           : demo
@@ -251,14 +262,14 @@ function ConfirmReceipt({ data }: { data: OrderDetail }) {
   const confirm = useOrderAction(o.id, () => api.confirm(o.id))
   return (
     <Panel tone="action" icon={PackageCheck} title="Confirm you received the funds">
-      <p>{win?.traderName ?? 'The trader'} reports sending <b className="text-foreground">{fmt(win?.receiveAmount)} USDT</b> to your {CHAINS[o.toChain].label} address. Check your wallet, then confirm.</p>
+      <p>{win?.traderName ?? 'The trader'} reports sending <b className={amt}>{fmt(win?.receiveAmount)} USDT</b> to your {CHAINS[o.toChain].label} address. Check your wallet, then confirm.</p>
       {o.deliverTx && (
-        <p className="flex flex-wrap items-center gap-x-2 text-[13px] text-muted-foreground">Delivery transaction <CopyValue value={o.deliverTx} what="transaction hash" short href={txUrl(o.toChain, o.deliverTx, network)} className="text-foreground" /></p>
+        <p className="flex flex-wrap items-center justify-between gap-x-4 border-y border-rule py-1.5 text-[13px] text-ink-2">Delivery transaction <CopyValue value={o.deliverTx} what="transaction hash" short href={txUrl(o.toChain, o.deliverTx, network)} className="text-ink" /></p>
       )}
       <div><Button onClick={() => setOpen(true)}><CircleCheck /> I received the funds</Button></div>
       <ConfirmDialog
         open={open} onOpenChange={setOpen} title="Confirm receipt?"
-        description={<>This completes the trade and releases your escrowed <b className="text-foreground">{fmt(o.amount)} USDT</b> to the trader. It cannot be undone, so make sure the {fmt(win?.receiveAmount)} USDT is in your wallet first.</>}
+        description={<>This completes the trade and releases your escrowed <b className={amt}>{fmt(o.amount)} USDT</b> to the trader. It cannot be undone, so make sure the {fmt(win?.receiveAmount)} USDT is in your wallet first.</>}
         confirmLabel="Yes, I received it" cancelLabel="Not yet"
         loading={confirm.isPending} onConfirm={() => confirm.mutate(undefined, { onSettled: () => setOpen(false) })}
       />
@@ -288,7 +299,7 @@ function TraderPanel({ data }: { data: OrderDetail }) {
     case 'ACCEPTED':
       return (
         <Panel tone="waiting" icon={Trophy} title="You won this order">
-          <p>The user accepted your bid of <b className="text-foreground">{fmt(win?.receiveAmount)} USDT</b>. Wait for the funds-locked email before sending anything.</p>
+          <p>The user accepted your bid of <b className={amt}>{fmt(win?.receiveAmount)} USDT</b>. Wait for the funds-locked email before sending anything.</p>
           <Deadline to={o.expiresAt}>The user has this long left to lock funds</Deadline>
         </Panel>
       )
@@ -297,16 +308,16 @@ function TraderPanel({ data }: { data: OrderDetail }) {
     case 'DELIVERED':
       return (
         <Panel tone="waiting" icon={Hourglass} title="Waiting for the user to confirm">
-          <p>Your delivery is recorded. Once the user confirms, your payout of <b className="text-foreground">{fmt(payout)} USDT</b> is released from escrow. If they do not respond, open a dispute.</p>
+          <p>Your delivery is recorded. Once the user confirms, your payout of <b className={amt}>{fmt(payout)} USDT</b> is released from escrow. If they do not respond, open a dispute.</p>
           <DisputeBox id={o.id} />
         </Panel>
       )
     case 'COMPLETED':
       return (
         <Panel tone="done" icon={o.payoutTx ? CircleCheck : HandCoins} title={o.payoutTx ? 'Completed and paid' : 'Completed: payout on its way'}>
-          <p>Your payout of <b className="text-foreground">{fmt(payout)} USDT</b> {o.payoutTx ? 'was sent.' : `is pending from the admin, on ${payoutChain}.`}</p>
+          <p>Your payout of <b className={amt}>{fmt(payout)} USDT</b> {o.payoutTx ? 'was sent.' : `is pending from the admin, on ${payoutChain}.`}</p>
           {!o.payoutTx && !payoutAddress && (
-            <Notice tone="warning">You have no {payoutChain} address saved, so the admin does not know where to pay. <Link to="/profile" className="font-semibold text-primary hover:underline">Add it to your profile</Link>.</Notice>
+            <Notice tone="warning">You have no {payoutChain} address saved, so the admin does not know where to pay. <Link to="/profile" className={inlineLink}>Add it to your profile</Link>.</Notice>
           )}
         </Panel>
       )
@@ -342,9 +353,9 @@ function BidForm({ data }: { data: OrderDetail }) {
     <Panel tone={closed ? 'closed' : 'action'} icon={Gavel} title={closed ? 'Bidding has closed' : myBid ? 'Improve your bid' : 'Place your bid'}>
       <p>
         Offer how much USDT you will deliver on {CHAINS[o.toChain].label}. A higher number is a better deal for the user.{' '}
-        {best === null ? 'There are no bids yet.' : <>The best bid so far is <b className="text-foreground">{fmt(best)} USDT</b>{leading && <span className="text-primary"> (yours)</span>}.</>}
+        {best === null ? 'There are no bids yet.' : <>The best bid so far is <b className={amt}>{fmt(best)} USDT</b>{leading && <span className="text-ledger"> (yours)</span>}.</>}
       </p>
-      {closed ? <p className="text-muted-foreground">The deadline has passed. This page will update in a moment.</p> : (
+      {closed ? <p className="text-ink-3">The deadline has passed. This page will update in a moment.</p> : (
         <form className="grid gap-4" onSubmit={(e) => { e.preventDefault(); setTouched(true); if (inRange) bid.mutate() }} noValidate>
           <div className="grid gap-4 sm:grid-cols-2">
             <Field label="You will deliver" error={rangeError ?? (bid.isError ? errorMessage(bid.error) : undefined)} hint={`From ${fmt(o.minReceive)} to ${fmt(o.amount)} USDT.`}>
@@ -352,7 +363,7 @@ function BidForm({ data }: { data: OrderDetail }) {
                 <InputWithSuffix
                   {...a11y} suffix="USDT" inputMode="decimal" autoComplete="off" placeholder={String(o.minReceive)}
                   value={amount} onChange={(e) => setAmount(cleanDecimal(e.target.value))} onBlur={() => setTouched(true)}
-                  className="text-lg font-semibold tabular-nums"
+                  className="num text-[17px] font-medium"
                 />
               )}
             </Field>
@@ -361,18 +372,19 @@ function BidForm({ data }: { data: OrderDetail }) {
             </Field>
           </div>
           {inRange && (
-            <dl className="grid gap-1.5 rounded-lg border bg-background/40 px-3.5 py-3 text-[13px]">
-              <div className="flex justify-between gap-4"><dt className="text-muted-foreground">You receive from escrow (after the {fmtPercent(feePercent)}% fee)</dt><dd className="font-medium tabular-nums">{fmt(Number(escrowPayout.toFixed(6)))} USDT</dd></div>
-              <div className="flex justify-between gap-4"><dt className="text-muted-foreground">You deliver</dt><dd className="font-medium tabular-nums">{fmt(value)} USDT</dd></div>
-              <div className="flex justify-between gap-4 border-t pt-1.5">
-                <dt className="font-medium text-foreground">Your estimated margin</dt>
-                <dd className={cn('font-semibold tabular-nums', margin < 0 ? 'text-rose-300' : 'text-primary')}>{margin > 0 ? '+' : ''}{fmt(margin)} USDT</dd>
+            <dl className="grid border-t border-rule text-[13px]">
+              <div className="flex items-baseline justify-between gap-4 border-b border-rule py-2"><dt className="text-ink-2">You receive from escrow (after the {fmtPercent(feePercent)}% fee)</dt><dd className="num whitespace-nowrap text-ink">{fmt(Number(escrowPayout.toFixed(6)))} USDT</dd></div>
+              <div className="flex items-baseline justify-between gap-4 py-2"><dt className="text-ink-2">You deliver</dt><dd className="num whitespace-nowrap text-ink">{fmt(value)} USDT</dd></div>
+              {/* The total sits under the accounting double rule: two hairlines 3px apart. */}
+              <div className="flex items-baseline justify-between gap-4 border-t-[5px] border-double border-rule-strong pt-2">
+                <dt className="font-medium text-ink">Your estimated margin</dt>
+                <dd className={cn('num whitespace-nowrap font-medium', margin < 0 ? 'text-negative' : 'text-ink')}>{margin > 0 ? '+' : ''}{fmt(margin)} USDT</dd>
               </div>
             </dl>
           )}
           <div className="flex flex-wrap items-center gap-3">
             <Button type="submit" loading={bid.isPending}><Send /> {myBid ? 'Update bid' : 'Place bid'}</Button>
-            <span className="text-[13px] text-muted-foreground">You can change your bid until the user accepts one.</span>
+            <span className="text-[13px] text-ink-3">You can change your bid until the user accepts one.</span>
           </div>
           <Deadline to={o.expiresAt}>Bidding closes in</Deadline>
         </form>
@@ -390,14 +402,14 @@ function Deliver({ data }: { data: OrderDetail }) {
     <Panel tone="action" icon={Send} title="Deliver now">
       <Deadline to={o.expiresAt}>Deliver within</Deadline>
       <div>
-        <StepTitle n={1}>The user's funds are locked. Send <b>{fmt(win?.receiveAmount)} USDT</b> ({to.standard}) on <b>{to.label}</b> to</StepTitle>
+        <StepTitle n={1}>The user's funds are locked. Send <b className={amt}>{fmt(win?.receiveAmount)} USDT</b> ({to.standard}) on <b>{to.label}</b> to</StepTitle>
         <AddressBox value={o.destAddress} what="destination address" />
       </div>
       <div>
         <StepTitle n={2}>Paste the transaction hash so it can be verified</StepTitle>
         <TxForm label="Transaction hash" cta="Submit delivery" value={tx} onChange={setTx} onSubmit={() => deliver.mutate()} pending={deliver.isPending} error={deliver.error} />
       </div>
-      <p className="text-[13px] text-muted-foreground">The delivery window is {formatMinutes(deliveryMinutes)} from the moment the funds were locked. Missing it sends the order to an admin.</p>
+      <p className="text-[13px] text-ink-3">The delivery window is {formatMinutes(deliveryMinutes)} from the moment the funds were locked. Missing it sends the order to an admin.</p>
       <DisputeBox id={o.id} />
     </Panel>
   )
@@ -418,7 +430,7 @@ function AdminPanel({ data }: { data: OrderDetail }) {
     return (
       <Panel tone="action" icon={Gavel} title="Resolve this dispute">
         {o.disputeReason && <Notice tone="warning" title="Reason given">{o.disputeReason}</Notice>}
-        <p>Decide who gets the <b className="text-foreground">{fmt(o.amount)} USDT</b> held in escrow on {chain}. Paying the trader marks the order completed (you then record the payout); refunding closes it.</p>
+        <p>Decide who gets the <b className={amt}>{fmt(o.amount)} USDT</b> held in escrow on {chain}. Paying the trader marks the order completed (you then record the payout); refunding closes it.</p>
         <SettleAddress label={`${o.userName ?? 'User'}'s refund address`} value={adminInfo?.refundAddress} email={adminInfo?.userEmail} chain={chain} />
         <Field label="Refund transaction hash" aside="only for a refund, optional" error={resolve.isError ? errorMessage(resolve.error) : undefined}>
           {(a11y) => <Input {...a11y} value={tx} onChange={(e) => setTx(e.target.value)} placeholder="Paste the refund transaction hash" className="font-mono text-sm" spellCheck={false} autoComplete="off" />}
@@ -443,7 +455,7 @@ function AdminPanel({ data }: { data: OrderDetail }) {
   if (o.status === 'COMPLETED' && !o.payoutTx) {
     return (
       <Panel tone="action" icon={HandCoins} title="Payout due">
-        <p>Send <b className="text-foreground">{fmt(payout)} USDT</b> to {trader} from the {chain} escrow, then record the transaction. The {fmt(o.fee)} USDT platform fee stays in escrow.</p>
+        <p>Send <b className={amt}>{fmt(payout)} USDT</b> to {trader} from the {chain} escrow, then record the transaction. The {fmt(o.fee)} USDT platform fee stays in escrow.</p>
         <SettleAddress label={`${trader}'s payout address`} value={adminInfo?.payoutAddress} email={adminInfo?.traderEmail} chain={chain} />
         <TxForm label="Payout transaction hash" cta="Record payout" value={tx} onChange={setTx} onSubmit={() => resolve.mutate('payout')} pending={resolve.isPending} error={resolve.error} />
       </Panel>
@@ -460,10 +472,10 @@ function AdminPanel({ data }: { data: OrderDetail }) {
 function SettleAddress({ label, value, email, chain }: { label: string; value: string | null | undefined; email: string | null | undefined; chain: string }) {
   return (
     <div className="grid gap-1.5">
-      <p className="text-[13px] font-medium text-foreground/90">{label} <span className="font-normal text-muted-foreground">({chain})</span></p>
+      <p className="text-[13px] font-medium text-ink">{label} <span className="font-normal text-ink-3">({chain})</span></p>
       {value
         ? <AddressBox value={value} />
-        : <Notice tone="warning">No {chain} address is saved on their profile.{email && <> Ask them at <a href={`mailto:${email}`} className="font-semibold text-primary hover:underline">{email}</a>.</>}</Notice>}
+        : <Notice tone="warning">No {chain} address is saved on their profile.{email && <> Ask them at <a href={`mailto:${email}`} className={inlineLink}>{email}</a>.</>}</Notice>}
     </div>
   )
 }
