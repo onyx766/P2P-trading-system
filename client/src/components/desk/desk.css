@@ -1,0 +1,360 @@
+/* Styles that belong to the desk kit (client/src/components/desk): keyframes and the few things
+   Tailwind utilities cannot express (perforations, registration ticks, serrated paper edge).
+
+   Everything here is in @layer components, so a Tailwind utility passed in className always wins.
+
+   Motion uses one easing family (04-motion.md):
+     --desk-ease      interface moves: 120ms hover, 200ms state change, 320ms small entrance
+     --desk-ease-out  draws and entrances
+
+   Entrances are driven by one attribute, set by the useEnter() hook in reveal.tsx:
+     no attribute / data-enter="in"   the element is in its final, readable state
+     data-enter="wait"                armed and waiting to scroll into view
+   So without JavaScript, and under prefers-reduced-motion, everything is simply present. */
+
+@layer components {
+  :root {
+    --desk-ease: cubic-bezier(0.2, 0, 0, 1);
+    --desk-ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+    /* The colour behind the current container. Perforation notches are "cut" by painting it. */
+    --desk-ground: var(--bg);
+  }
+
+  /* ── Margin rail: the ledger tick that rides down the rail line (pure CSS, position: sticky) ── */
+  .desk-tick {
+    position: sticky;
+    top: 96px;
+    width: 2px;
+    height: 24px;
+    margin-right: -1px;               /* sit on the rail's 1px rule */
+    background: var(--ledger);
+  }
+
+  /* ── Reveal: 12px rise and fade, once ── */
+  .desk-reveal {
+    transition:
+      opacity var(--dur, 480ms) var(--desk-ease-out) var(--d, 0ms),
+      transform var(--dur, 480ms) var(--desk-ease-out) var(--d, 0ms);
+  }
+  .desk-reveal[data-enter="wait"] {
+    opacity: 0;
+    transform: translate3d(var(--rx, 0px), var(--ry, 12px), 0);
+    transition: none;
+  }
+
+  /* ── Hairline rules. A rule that draws is wiped in from the left (or from the top when vertical). ── */
+  .desk-rule {
+    flex: none;
+    height: 1px;
+    background: var(--desk-rule, var(--rule));
+    clip-path: inset(0 0 0 0);
+    transition: clip-path var(--dur, 800ms) var(--desk-ease-out) var(--d, 0ms);
+  }
+  .desk-rule[data-strong] { background: var(--desk-rule-strong, var(--rule-strong)); }
+  .desk-rule[data-dashed] {
+    background: repeating-linear-gradient(90deg, var(--desk-rule-strong, var(--rule-strong)) 0 4px, transparent 4px 8px);
+  }
+  /* The accounting double rule: two 1px lines 3px apart. */
+  .desk-rule[data-double] {
+    height: 5px;
+    background: none;
+    border-block: 1px solid var(--desk-rule-strong, var(--rule-strong));
+  }
+  .desk-rule[data-vertical] { width: 1px; height: auto; align-self: stretch; }
+  .desk-rule[data-vertical][data-dashed] {
+    background: repeating-linear-gradient(180deg, var(--desk-rule-strong, var(--rule-strong)) 0 4px, transparent 4px 8px);
+  }
+  .desk-rule[data-vertical][data-double] { width: 5px; border-block: 0; border-inline: 1px solid var(--desk-rule-strong, var(--rule-strong)); }
+  .desk-rule[data-enter="wait"] { clip-path: inset(0 100% 0 0); transition: none; }
+  .desk-rule[data-vertical][data-enter="wait"] { clip-path: inset(0 0 100% 0); }
+
+  /* ── Wipe: content revealed left to right, as if printed ── */
+  .desk-wipe {
+    display: inline-block;
+    clip-path: inset(-0.3em -0.2em -0.3em -0.2em);
+    transition: clip-path var(--dur, 320ms) var(--desk-ease) var(--d, 0ms);
+  }
+  .desk-wipe[data-enter="wait"] { clip-path: inset(-0.3em 100% -0.3em -0.2em); transition: none; }
+
+  /* ── Tags ── */
+  .desk-tag[data-stamp] { animation: desk-stamp 160ms var(--desk-ease) both; }
+  @keyframes desk-stamp { from { transform: scale(1.12); opacity: 0.4; } to { transform: none; opacity: 1; } }
+
+  /* ── Ticket ── */
+  .desk-ticket {
+    --desk-pad: 0px;                  /* how far a Perforation must bleed to reach the edges */
+    --desk-edge: var(--rule);         /* colour of the edge a notch is cut into */
+    --desk-edge-w: 1px;
+  }
+  .desk-pane { --desk-pad: 16px; padding: var(--desk-pad); }
+  @media (min-width: 768px) { .desk-pane { --desk-pad: 24px; } }
+
+  /* Registration ticks: four 8px L-shaped corner marks, 6px outside the corners of a 1px-bordered box. */
+  .desk-reg { position: absolute; inset: -8px; pointer-events: none; }
+  .desk-reg > i { position: absolute; width: 8px; height: 8px; border: 0 solid var(--rule-strong); }
+  .desk-reg > i:nth-child(1) { top: 0; left: 0; border-top-width: 1px; border-left-width: 1px; }
+  .desk-reg > i:nth-child(2) { top: 0; right: 0; border-top-width: 1px; border-right-width: 1px; }
+  .desk-reg > i:nth-child(3) { bottom: 0; left: 0; border-bottom-width: 1px; border-left-width: 1px; }
+  .desk-reg > i:nth-child(4) { bottom: 0; right: 0; border-bottom-width: 1px; border-right-width: 1px; }
+
+  /* Perforation: a 1px dashed line with two half-circle notches of 8px radius cut into the left and right edges
+     (a 16px bite: anything smaller reads as a blemish on the edge, not as a ticket notch).
+     --notch-l / --notch-r are 1 (cut) or 0 (no notch: the line runs to that edge instead), so one side can be
+     switched per breakpoint with a class such as lg:[--notch-r:0] (where the edge is an inner divider). */
+  .desk-perf {
+    position: relative;
+    height: 16px;
+    margin-inline: calc(var(--desk-pad, 0px) * -1);
+  }
+  .desk-perf::before {
+    content: "";
+    position: absolute;
+    top: 8px;
+    left: calc(14px * var(--notch-l, 1));
+    right: calc(14px * var(--notch-r, 1));
+    height: 1px;
+    background: repeating-linear-gradient(90deg, var(--desk-perf, var(--rule-strong)) 0 4px, transparent 4px 8px);
+  }
+  .desk-perf > i {
+    position: absolute;
+    top: 0;
+    width: calc(8px + var(--desk-edge-w, 0px));
+    height: 16px;
+    background: var(--desk-ground);
+    border: var(--desk-edge-w, 0px) solid var(--desk-edge, transparent);
+  }
+  .desk-perf > i:nth-child(1) {
+    opacity: var(--notch-l, 1);
+    left: calc(var(--desk-edge-w, 0px) * -1);
+    border-left: 0;
+    border-radius: 0 8px 8px 0;
+  }
+  .desk-perf > i:nth-child(2) {
+    opacity: var(--notch-r, 1);
+    right: calc(var(--desk-edge-w, 0px) * -1);
+    border-right: 0;
+    border-radius: 8px 0 0 8px;
+  }
+
+  /* ── Paper: a document on the desk. The page's inks and rules are remapped to their paper values,
+        so MonoLabel, Tag, Rule, Perforation, TickRuler and RollingNumber work unchanged inside it. ── */
+  .desk-paper {
+    position: relative;
+    color: var(--paper-ink);
+    --ink: var(--paper-ink);
+    --ink-2: var(--paper-ink-2);
+    --ink-3: var(--paper-ink-2);
+    --rule: var(--paper-rule);
+    --rule-strong: var(--paper-ink-2);
+    --ledger: var(--paper-accent);
+    --ledger-dim: var(--paper-accent);
+    --negative: var(--paper-negative);
+    --caution: var(--paper-ink);
+    --desk-rule-strong: var(--paper-accent);    /* the deep-green rules of ledger paper */
+    --desk-perf: var(--paper-rule);
+    --desk-edge: transparent;
+    --desk-edge-w: 0px;
+    --desk-pad: var(--paper-px, 0px);
+    --paper-px: 20px;
+    --paper-py: 20px;
+  }
+  .desk-paper ::selection { background: color-mix(in oklch, var(--paper-accent) 28%, transparent); }
+  @media (min-width: 768px) {
+    .desk-paper[data-pad="sheet"] { --paper-px: 36px; --paper-py: 32px; }
+    .desk-paper[data-pad="tape"] { --paper-px: 32px; --paper-py: 28px; }
+  }
+  .desk-paper[data-pad="none"] { --paper-px: 0px; --paper-py: 0px; }
+
+  .desk-paper__sheet {
+    position: relative;
+    background: var(--paper);
+    border-radius: 2px;
+    padding: var(--paper-py) var(--paper-px);
+    box-shadow: 0 1px 0 rgb(0 0 0 / 0.4), 0 28px 48px -28px rgb(0 0 0 / 0.75);
+  }
+  /* Serrated: a 6px zigzag torn edge at the bottom. One conic gradient per 12px tile gives a solid sheet down to
+     6px above --paper-cut and teeth below it. --paper-cut (a length or percentage from the top, default 100%)
+     moves the tear, so a tape can be fed out by scroll without changing its layout height. */
+  .desk-paper[data-serrated] .desk-paper__sheet {
+    border-radius: 2px 2px 0 0;
+    padding-bottom: calc(var(--paper-py) + 6px);
+    box-shadow: none;
+    -webkit-mask: conic-gradient(from -45deg at 50% var(--paper-cut, 100%), #0000, #000 1deg 89deg, #0000 90deg) 50% 0 / 12px 100% repeat-x;
+    mask: conic-gradient(from -45deg at 50% var(--paper-cut, 100%), #0000, #000 1deg 89deg, #0000 90deg) 50% 0 / 12px 100% repeat-x;
+  }
+  /* A mask would cut the shadow off too, so a serrated sheet gets its contact shadow from a box behind it. */
+  .desk-paper__shadow {
+    position: absolute;
+    inset: 0 0 auto 0;
+    height: calc(var(--paper-cut, 100%) - 6px);
+    border-radius: 2px 2px 0 0;
+    box-shadow: 0 1px 0 rgb(0 0 0 / 0.4), 0 28px 48px -28px rgb(0 0 0 / 0.75);
+  }
+
+  /* Rows on paper: the fill bleeds to the edges of the sheet (green-bar paper), the hairline stays inside
+     the margins. */
+  .desk-paper-row {
+    position: relative;
+    margin-inline: calc(var(--paper-px, 0px) * -1);
+    padding-inline: var(--paper-px, 0px);
+  }
+  .desk-paper-row::before {
+    content: "";
+    position: absolute;
+    inset: 0 var(--paper-px, 0px) auto var(--paper-px, 0px);
+    height: 1px;
+    background: var(--paper-rule);
+  }
+  .desk-paper-row[data-bar],
+  .desk-paper-rows[data-zebra] > .desk-paper-row:nth-child(even) { background: var(--paper-bar); }
+  .desk-paper-rows[data-closed] > .desk-paper-row:last-child::after {
+    content: "";
+    position: absolute;
+    inset: auto var(--paper-px, 0px) 0 var(--paper-px, 0px);
+    height: 1px;
+    background: var(--paper-rule);
+  }
+  .desk-paper-rows > .desk-paper-row[data-plain]::before,
+  .desk-paper-row[data-plain]::before { display: none; }
+
+  /* ── Tick ruler: a 1px baseline, a 6px tick every unit, a 10px tick every second unit ── */
+  .desk-ruler {
+    position: relative;
+    height: 16px;
+    clip-path: inset(-1px -1px -1px 0);
+    transition: clip-path var(--dur, 900ms) var(--desk-ease-out) var(--d, 0ms);
+  }
+  .desk-ruler[data-enter="wait"] { clip-path: inset(-1px 100% -1px 0); transition: none; }
+  .desk-ruler__base {
+    position: absolute;
+    inset: 0 0 auto 0;
+    height: 1px;
+    background: var(--rule-strong);
+  }
+  .desk-ruler[data-dashed] .desk-ruler__base {
+    background: repeating-linear-gradient(90deg, var(--rule-strong) 0 2px, transparent 2px 4px);
+  }
+  .desk-ruler__tick {
+    position: absolute;
+    top: 0;
+    left: calc(var(--at) * (100% - 1px));
+    width: 1px;
+    height: 6px;
+    background: var(--rule-strong);
+  }
+  .desk-ruler__tick[data-major] { height: 10px; }
+  .desk-ruler__tick[data-end] { height: 16px; background: var(--ink-2); }
+  .desk-ruler[data-ticks="up"] .desk-ruler__base { inset: auto 0 0 0; }
+  .desk-ruler[data-ticks="up"] .desk-ruler__tick { top: auto; bottom: 0; }
+
+  /* ── Rolling numbers: only the characters that differ roll (old up and out, new up from below), 240ms ── */
+  .desk-roll {
+    position: relative;
+    display: inline-block;
+    white-space: pre;
+    clip-path: inset(0 -0.1em);
+  }
+  .desk-roll__in { display: inline-block; animation: desk-roll-in 240ms var(--desk-ease) both; }
+  .desk-roll__out { position: absolute; inset: 0 auto auto 0; animation: desk-roll-out 240ms var(--desk-ease) both; }
+  @keyframes desk-roll-in { from { transform: translateY(100%); } to { transform: none; } }
+  @keyframes desk-roll-out { from { transform: none; } to { transform: translateY(-100%); } }
+
+  /* ── Ladder ──
+     The layout is chosen by the width of the ladder itself (a container query), not of the window, because the
+     ladder sits in a pane on desktop and across the page on phones.
+       narrower than 570px:  trader + tag …… delivers / cost …… Accept / bar across the full width
+       570px and wider:      trader | delivers | cost to you | 140px bar | action, on 48px rows
+     A bid with a status, time or note has one more line (the "details"): under the trader line when narrow,
+     under the whole row in the table. */
+  .desk-ladder {
+    position: relative;
+    container: desk-ladder / inline-size;
+    --ladder-bleed: 12px;             /* how far the leading row's fill runs past the text on each side */
+    --ladder-track: 140px;            /* length of the bar track in the table layout */
+    --ladder-action: 104px;           /* width of the action column in the table layout (the scale's right label lives in it too) */
+  }
+  .desk-ladder__grid {
+    display: grid;
+    align-items: center;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas: "trader delivers" "cost action" "bar bar";
+    column-gap: 16px;
+  }
+  .desk-ladder__head {
+    position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap;
+  }
+  .desk-ladder__cells { position: relative; row-gap: 6px; padding-block: 12px; }
+  .desk-ladder__cells[data-details] { grid-template-areas: "trader delivers" "details details" "cost action" "bar bar"; }
+  .desk-ladder__details {
+    grid-area: details;
+    display: flex; flex-wrap: wrap; align-items: center; column-gap: 8px; row-gap: 6px; min-width: 0;
+  }
+  /* Narrow: the note has the room to be read in full, on its own line. */
+  .desk-ladder__note { flex: 1 0 100%; overflow-wrap: anywhere; }
+  .desk-ladder__trader { grid-area: trader; }
+  .desk-ladder__delivers { grid-area: delivers; text-align: right; font-size: 17px; }
+  .desk-ladder__cost { grid-area: cost; text-align: left; }
+  .desk-ladder__barcell { grid-area: bar; padding-top: 4px; }
+  .desk-ladder__action { grid-area: action; display: flex; justify-content: flex-end; min-height: 32px; }
+  .desk-ladder__bar { transform-origin: left center; transition: transform 320ms var(--desk-ease), background-color 200ms var(--desk-ease); }
+  .desk-ladder__scale { padding-top: 16px; row-gap: 8px; align-items: start; grid-template-areas: "ruler ruler" "min max"; }
+  .desk-ladder__ruler { grid-area: ruler; }
+  .desk-ladder__min { grid-area: min; }
+  .desk-ladder__max { grid-area: max; text-align: right; }
+
+  @container desk-ladder (min-width: 570px) {
+    .desk-ladder__grid {
+      grid-template-columns: minmax(0, 1fr) 84px 118px calc(var(--ladder-track) + 20px) var(--ladder-action);
+      grid-template-areas: "trader delivers cost bar action";
+      column-gap: 0;
+    }
+    .desk-ladder__head {
+      position: static; width: auto; height: auto; overflow: visible; clip-path: none;
+      align-items: end; padding-bottom: 10px;
+    }
+    /* 3px, so a name with a second tag wrapped under it (20 + 2 + 20px) still makes a 48px row. */
+    .desk-ladder__cells { min-height: 48px; row-gap: 0; padding-block: 3px; }
+    /* With details: the figures stay on the name's line and the details run under the row, clear of the action. */
+    .desk-ladder__cells[data-details] {
+      grid-template-areas: "trader delivers cost bar action" "details details details details .";
+      grid-template-rows: minmax(32px, auto) auto;
+      min-height: 0; row-gap: 2px; padding-block: 7px 11px;
+    }
+    .desk-ladder__details { flex-wrap: nowrap; }
+    .desk-ladder__note { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .desk-ladder__inline { display: none; }       /* the column heads say it here */
+    .desk-ladder__delivers { font-size: 15px; }
+    .desk-ladder__cost { text-align: right; }
+    .desk-ladder__barcell { padding: 0 0 0 20px; }
+    /* The ruler sits exactly under the bar tracks, with a label hanging off each end. */
+    .desk-ladder__scale { padding-top: 14px; grid-template-areas: "min min min ruler max"; }
+    .desk-ladder__ruler { padding-left: 20px; }
+    .desk-ladder__min { justify-self: end; text-align: right; margin-top: -5px; }
+    .desk-ladder__max { text-align: left; padding-left: 8px; margin-top: -5px; }
+  }
+
+  /* A row: the fill and the 2px rule bleed past the text, the hairline stays on the text column. */
+  .desk-ladder__row {
+    position: relative;
+    margin-inline: calc(var(--ladder-bleed) * -1);
+    padding-inline: var(--ladder-bleed);
+    transition: background-color 200ms var(--desk-ease), box-shadow 120ms var(--desk-ease);
+  }
+  .desk-ladder__row::before {
+    content: "";
+    position: absolute;
+    inset: 0 var(--ladder-bleed) auto var(--ladder-bleed);
+    height: 1px;
+    background: var(--rule);
+  }
+  .desk-ladder__row[data-lead] { background: var(--ledger-wash); box-shadow: inset 2px 0 0 var(--ledger-dim); }
+  .desk-ladder__row[data-lead]:hover { box-shadow: inset 2px 0 0 var(--ledger); }
+
+  @media (prefers-reduced-motion: reduce) {
+    .desk-reveal, .desk-rule, .desk-wipe, .desk-ruler, .desk-ladder__row, .desk-ladder__bar { transition: none !important; }
+    .desk-reveal[data-enter="wait"] { opacity: 1; transform: none; }
+    .desk-rule[data-enter="wait"], .desk-wipe[data-enter="wait"], .desk-ruler[data-enter="wait"] { clip-path: none; }
+    .desk-tag[data-stamp], .desk-roll__in { animation: none !important; }
+    .desk-roll__out, .desk-ladder__flash { display: none !important; }
+  }
+}
