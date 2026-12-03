@@ -1,7 +1,8 @@
-/* P2P Swap design system: Tailwind v4 with shadcn/ui-style theme tokens.
-   One dark theme: deep navy "space" surfaces, glass cards, and a teal primary. */
+/* P2P Swap design system ("The Desk"): Tailwind v4 with shadcn/ui-style theme tokens.
+   One dark theme: graphite surfaces, hairline rules, IBM Plex type, and a single ledger-green accent. */
 @import "tailwindcss" source(none);
 @import "tw-animate-css";
+@import "./components/desk/desk.css";
 @source "./";
 @source "../index.html";
 
@@ -9,36 +10,80 @@
 
 :root {
   color-scheme: dark;
-  --radius: 0.75rem;
-  --background: oklch(0.155 0.035 252);
-  --foreground: oklch(0.97 0.01 240);
-  --card: oklch(0.2 0.04 250 / 0.72);
-  --card-foreground: oklch(0.97 0.01 240);
-  --popover: oklch(0.205 0.04 250);
-  --popover-foreground: oklch(0.97 0.01 240);
-  --primary: oklch(0.84 0.15 182);
-  --primary-foreground: oklch(0.2 0.04 220);
-  --secondary: oklch(0.26 0.04 250);
-  --secondary-foreground: oklch(0.97 0.01 240);
-  --muted: oklch(0.26 0.04 250);
-  --muted-foreground: oklch(0.76 0.025 245);
-  --accent: oklch(0.28 0.05 240);
-  --accent-foreground: oklch(0.97 0.01 240);
-  --destructive: oklch(0.65 0.2 25);
-  --success: oklch(0.8 0.16 158);
-  --warning: oklch(0.83 0.14 82);
-  --border: oklch(0.42 0.05 240 / 0.45);
-  --input: oklch(0.42 0.05 240 / 0.6);
-  --ring: oklch(0.84 0.15 182);
+  --radius: 0.375rem;
+
+  /* ── "The Desk" design tokens ─────────────────────────────────────────────
+     Graphite surfaces, warm paper-white ink, hairline rules, and ONE accent.
+     Tailwind classes exist for each of these (see @theme below):
+       bg-background  bg-sunken  bg-surface-1/2/3  border-rule  border-rule-strong
+       text-ink  text-ink-2  text-ink-3  bg-ledger  text-ledger  text-caution  text-negative
+       bg-paper  bg-paper-bar  border-paper-rule  text-paper-ink  text-paper-ink-2 ... */
+  --bg: oklch(0.155 0.006 165);          /* #0A0D0C  the desk: page background */
+  --bg-sunken: oklch(0.125 0.006 165);   /* #050706  wells below the page: 3D plates, closing band, footer */
+  --surface-1: oklch(0.195 0.007 165);   /* #121614  tickets, panels, table bodies (opaque) */
+  --surface-2: oklch(0.235 0.008 165);   /* #1B1F1D  raised/hover, table heads, popovers, tag fills */
+  --surface-3: oklch(0.275 0.009 165);   /* #242926  pressed/selected, slider and ladder tracks */
+  --rule: oklch(0.30 0.008 165);         /* #2A2F2D  every hairline */
+  --rule-strong: oklch(0.52 0.010 165);  /* #646B67  borders that carry meaning (inputs, outline buttons, dashed tags) */
+  --ink: oklch(0.95 0.008 100);          /* #EFEFE9  headlines, values, primary text */
+  --ink-2: oklch(0.78 0.008 140);        /* #B5B9B4  body copy, secondary text */
+  --ink-3: oklch(0.66 0.008 165);        /* #8E9491  mono labels, captions, units. Nothing lighter is used for text. */
+
+  /* Ledger green, the one accent. It means exactly one of: your move, leading, live. Never decoration. */
+  --ledger: oklch(0.84 0.14 162);        /* #67E7AE */
+  --ledger-hover: oklch(0.89 0.12 162);  /* #8CF4C2 */
+  --ledger-dim: oklch(0.60 0.11 162);    /* #34946C  accent for non-text strokes at rest */
+  --ledger-ink: oklch(0.18 0.03 165);    /* #04160E  text on ledger fills */
+  --ledger-wash: oklch(0.26 0.02 165);   /* #1B2721  the only tinted surface: leading/accepted row */
+  --caution: oklch(0.83 0.13 80);        /* #F3BD5C  a clock running out, outbid, pending, demo mode */
+  --negative: oklch(0.72 0.16 25);       /* #F97770  errors, disputed, destructive */
+
+  /* Paper: the two documents on the landing page (settlement statement, timeline tape). */
+  --paper: oklch(0.935 0.011 98);        /* #EBEAE2 */
+  --paper-bar: oklch(0.905 0.028 155);   /* #D2E6D8  green-bar zebra rows */
+  --paper-rule: oklch(0.80 0.02 150);    /* #B5C2B7 */
+  --paper-ink: oklch(0.17 0.008 165);    /* #0C110F */
+  --paper-ink-2: oklch(0.42 0.012 165);  /* #474F4B */
+  --paper-accent: oklch(0.43 0.085 162); /* #155E41 */
+  --paper-negative: oklch(0.48 0.17 27); /* #A92321 */
+
+  /* Chain and coin colours: only inside chain marks and coins. */
+  --coin-usdt: #1F9E7A;
+  --coin-eth: #8A9FF0;
+  --coin-sol-a: #9945FF;
+  --coin-sol-b: #14F195;
+  --coin-steel: #E6E9E8;
+
+  /* The component library's names, mapped onto the tokens above so every screen follows. */
+  --background: var(--bg);
+  --foreground: var(--ink);
+  --card: var(--surface-1);
+  --card-foreground: var(--ink);
+  --popover: var(--surface-2);
+  --popover-foreground: var(--ink);
+  --primary: var(--ledger);
+  --primary-foreground: var(--ledger-ink);
+  --secondary: var(--surface-2);
+  --secondary-foreground: var(--ink);
+  --muted: var(--surface-2);
+  --muted-foreground: var(--ink-2);
+  --accent: var(--surface-3);            /* in this library "accent" is the hover surface, not the brand colour */
+  --accent-foreground: var(--ink);
+  --destructive: var(--negative);
+  --success: var(--ledger);
+  --warning: var(--caution);
+  --border: var(--rule);
+  --input: var(--rule-strong);
+  --ring: var(--ledger);
 }
 
 @theme inline {
-  --font-sans: "Inter Variable", "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  --font-mono: ui-monospace, "SF Mono", "JetBrains Mono", Menlo, Consolas, monospace;
-  --radius-sm: calc(var(--radius) - 4px);
-  --radius-md: calc(var(--radius) - 2px);
-  --radius-lg: var(--radius);
-  --radius-xl: calc(var(--radius) + 4px);
+  --font-sans: "IBM Plex Sans Variable", "IBM Plex Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --radius-sm: 2px;                      /* tags, paper */
+  --radius-md: 4px;                      /* buttons, inputs */
+  --radius-lg: 6px;                      /* tickets, plates */
+  --radius-xl: 6px;
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-card: var(--card);
@@ -59,146 +104,129 @@
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
+
+  --color-sunken: var(--bg-sunken);
+  --color-surface-1: var(--surface-1);
+  --color-surface-2: var(--surface-2);
+  --color-surface-3: var(--surface-3);
+  --color-rule: var(--rule);
+  --color-rule-strong: var(--rule-strong);
+  --color-ink: var(--ink);
+  --color-ink-2: var(--ink-2);
+  --color-ink-3: var(--ink-3);
+  --color-ledger: var(--ledger);
+  --color-ledger-hover: var(--ledger-hover);
+  --color-ledger-dim: var(--ledger-dim);
+  --color-ledger-ink: var(--ledger-ink);
+  --color-ledger-wash: var(--ledger-wash);
+  --color-caution: var(--caution);
+  --color-negative: var(--negative);
+  --color-paper: var(--paper);
+  --color-paper-bar: var(--paper-bar);
+  --color-paper-rule: var(--paper-rule);
+  --color-paper-ink: var(--paper-ink);
+  --color-paper-ink-2: var(--paper-ink-2);
+  --color-paper-accent: var(--paper-accent);
+  --color-paper-negative: var(--paper-negative);
+
+  /* The one permitted shadow: under overlays (dialogs, menus, selects, tooltips, toasts). Class: shadow-overlay. */
+  --shadow-overlay: 0 16px 40px -12px rgb(0 0 0 / 0.6);
 }
 
 @layer base {
   * {
-    @apply border-border outline-ring/50;
+    @apply border-border;
+    outline-color: var(--ring);
     scrollbar-width: thin;
-    scrollbar-color: oklch(0.42 0.05 240 / 0.6) transparent;
+    scrollbar-color: var(--surface-3) transparent;
   }
   html { -webkit-text-size-adjust: 100%; }
-  body { @apply bg-background font-sans text-foreground antialiased; overflow-x: clip; }
-  ::selection { background: color-mix(in oklch, var(--primary) 32%, transparent); }
+  body {
+    @apply bg-background font-sans text-foreground antialiased;
+    overflow-x: clip;
+    /* Sans numerals line up in running text too; amounts and ids use the mono face (see .num below). */
+    font-variant-numeric: tabular-nums;
+  }
+  ::selection { background: var(--ledger); color: var(--ledger-ink); }
   button, [role="button"], summary { cursor: pointer; }
   button:disabled { cursor: not-allowed; }
 
-  /* Browsers paint autofilled inputs pale yellow or white; keep them on-theme. */
+  /* One focus style everywhere: a 2px ledger outline, 2px away from the control.
+     Components opt out with outline-none only when they draw their own (menu items, dialog panels). */
+  :focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
+
+  /* Icons are drawn with a 1.5 stroke at every size (lucide's own default is 2). */
+  :where(svg.lucide) { stroke-width: 1.5; }
+
+  /* Browsers paint autofilled inputs pale yellow or white; keep them on the desk. */
   input:-webkit-autofill, input:-webkit-autofill:hover, input:-webkit-autofill:focus {
-    -webkit-text-fill-color: var(--foreground);
-    caret-color: var(--foreground);
-    box-shadow: 0 0 0 1000px oklch(0.2 0.04 250) inset;
+    -webkit-text-fill-color: var(--ink);
+    caret-color: var(--ink);
+    box-shadow: 0 0 0 1000px var(--surface-2) inset;
     transition: background-color 99999s ease-out;
   }
   /* Number-style inputs are typed, not stepped. */
   input[type="number"]::-webkit-inner-spin-button, input[type="number"]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
   input[type="number"] { -moz-appearance: textfield; appearance: textfield; }
-
+  /* The search field draws its own clear affordance nowhere: hide the browser's. */
+  input[type="search"]::-webkit-search-cancel-button { -webkit-appearance: none; }
 }
 
-@layer components {
-  /* Light sweep across primary buttons on hover. */
-  .btn-sweep { position: relative; overflow: hidden; isolation: isolate; }
-  .btn-sweep::after {
-    content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
-    background: linear-gradient(110deg, transparent 30%, oklch(1 0 0 / .5) 50%, transparent 70%);
-    translate: -120% 0; transition: translate .7s ease;
-  }
-  .btn-sweep:hover::after { translate: 120% 0; }
+/* ───────────── Type utilities ─────────────
+   Rule of the system: a number that matters or a label on a form is mono; a sentence is sans. */
 
-  /* Glass surface used by every card, panel and popover. */
-  .glass {
-    @apply border bg-card text-card-foreground backdrop-blur-md;
-    box-shadow: inset 0 1px 0 0 oklch(1 0 0 / 0.05), 0 8px 30px -18px oklch(0 0 0 / 0.6);
-  }
-
-  /* Cards that lift on hover. */
-  .lift { transition: translate .3s ease, border-color .3s ease, box-shadow .3s ease; }
-  .lift:hover {
-    translate: 0 -4px;
-    border-color: color-mix(in oklch, var(--primary) 50%, transparent);
-    box-shadow: 0 12px 40px -16px color-mix(in oklch, var(--primary) 55%, transparent);
-  }
+/* Amounts, ids, hashes, addresses, countdowns: IBM Plex Mono with figures that line up in columns. */
+@utility num {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: normal;
+  letter-spacing: 0;
+  /* A mono space is a whole cell, which reads as a double space between a figure and its unit ("5d 23h"). */
+  word-spacing: -0.2em;
+}
+/* Field labels, column heads, tags, captions: mono capitals, 11px, widely spaced. */
+@utility mono-caps {
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  line-height: 1.3;
+  font-weight: 500;
+  letter-spacing: 0.07em;
+  word-spacing: -0.2em;
+  text-transform: uppercase;
+}
+/* Page titles: Plex Sans, medium, slightly narrowed, as on the landing page. */
+@utility page-title {
+  font-weight: 500;
+  font-stretch: 94%;
+  letter-spacing: -0.02em;
+  line-height: 1.15;
 }
 
 @layer utilities {
-  .text-glow { text-shadow: 0 0 28px color-mix(in oklch, var(--primary) 45%, transparent); }
-  .glow-ring {
-    box-shadow: 0 0 0 1px color-mix(in oklch, var(--primary) 55%, transparent),
-                0 0 40px -8px color-mix(in oklch, var(--primary) 55%, transparent);
-  }
-  .bg-space {
-    background:
-      radial-gradient(1px 1px at 12% 18%, oklch(1 0 0 / .55) 50%, transparent 51%),
-      radial-gradient(1px 1px at 33% 72%, oklch(1 0 0 / .35) 50%, transparent 51%),
-      radial-gradient(1.5px 1.5px at 58% 12%, oklch(1 0 0 / .5) 50%, transparent 51%),
-      radial-gradient(1px 1px at 77% 46%, oklch(1 0 0 / .4) 50%, transparent 51%),
-      radial-gradient(1px 1px at 88% 82%, oklch(1 0 0 / .35) 50%, transparent 51%),
-      radial-gradient(1.5px 1.5px at 22% 52%, oklch(1 0 0 / .3) 50%, transparent 51%),
-      radial-gradient(60% 50% at 70% 10%, oklch(0.45 0.12 230 / .35), transparent 70%),
-      radial-gradient(50% 40% at 10% 40%, oklch(0.4 0.1 220 / .25), transparent 70%);
-  }
-  /* Calmer backdrop for the signed-in app: the same sky, without the moving parts. */
-  .bg-app {
-    background:
-      radial-gradient(1px 1px at 14% 22%, oklch(1 0 0 / .4) 50%, transparent 51%),
-      radial-gradient(1px 1px at 41% 64%, oklch(1 0 0 / .25) 50%, transparent 51%),
-      radial-gradient(1.5px 1.5px at 67% 16%, oklch(1 0 0 / .35) 50%, transparent 51%),
-      radial-gradient(1px 1px at 86% 58%, oklch(1 0 0 / .3) 50%, transparent 51%),
-      radial-gradient(1px 1px at 93% 88%, oklch(1 0 0 / .22) 50%, transparent 51%),
-      radial-gradient(70% 45% at 78% -8%, oklch(0.45 0.12 225 / .34), transparent 70%),
-      radial-gradient(55% 40% at 0% 12%, oklch(0.42 0.1 200 / .2), transparent 70%),
-      radial-gradient(60% 45% at 50% 115%, oklch(0.4 0.1 250 / .22), transparent 70%);
-  }
-  .planet {
-    background: radial-gradient(circle at 50% 0%, oklch(0.5 0.12 225 / .55), oklch(0.2 0.05 250 / .9) 45%, transparent 70%);
-    box-shadow: inset 0 2px 0 0 oklch(0.85 0.12 200 / .55), 0 -10px 80px -10px oklch(0.75 0.14 200 / .45);
-  }
-  /* Lets CSS transforms on SVG children rotate/scale around their own centre. */
-  .svg-box { transform-box: fill-box; transform-origin: center; }
-  .text-shimmer {
-    background: linear-gradient(90deg, var(--primary), oklch(0.9 0.1 200), var(--primary)) 0 0 / 200% 100%;
-    -webkit-background-clip: text; background-clip: text; color: transparent;
-  }
-  /* Loading placeholder with a slow light sweep. */
+  /* Loading placeholder: a flat block that breathes slowly. No sweep, no gradient. */
   .skeleton {
     border-radius: var(--radius-md);
-    background: linear-gradient(100deg, oklch(0.3 0.04 250 / .45) 30%, oklch(0.4 0.05 245 / .5) 50%, oklch(0.3 0.04 250 / .45) 70%) 0 0 / 220% 100%;
-    animation: var(--animate-sheen);
+    background: var(--surface-2);
+    animation: var(--animate-skeleton);
   }
   .pb-safe { padding-bottom: env(safe-area-inset-bottom, 0px); }
 }
 
 /* ───────────── Motion ─────────────
-   Keyframes are Tailwind theme tokens, so they are usable as animate-float, animate-fade-up, ...
-   Everything here is switched off under prefers-reduced-motion (bottom of file). */
+   Motion reports a change of state and nothing else. Keyframes are Tailwind theme tokens, so they are
+   usable as animate-row-flash and so on. Everything is switched off under prefers-reduced-motion (bottom of file). */
 @theme {
-  --animate-float: float 6s ease-in-out infinite;
-  --animate-fade-up: fade-up .8s cubic-bezier(.2, .75, .2, 1) both;
-  --animate-page-in: page-in .45s cubic-bezier(.2, .75, .2, 1) both;
-  --animate-dash: dash 1.6s linear infinite;
-  --animate-glow-pulse: glow-pulse 2.8s ease-in-out infinite;
-  --animate-ring: ring 3.2s ease-out infinite;
-  --animate-gradient: gradient 6s ease-in-out infinite;
-  --animate-sheen: sheen 1.6s ease-in-out infinite;
-  --animate-row-flash: row-flash 2.4s ease-out both;
+  --animate-skeleton: skeleton 1.2s cubic-bezier(0.2, 0, 0, 1) infinite alternate;
+  /* A row that has just arrived (a new order on the trader desk) is washed with ledger green once, then settles. */
+  --animate-row-flash: row-flash 2.4s cubic-bezier(0.2, 0, 0, 1) both;
 
-  @keyframes float { 0%, 100% { transform: translateY(0) } 50% { transform: translateY(-10px) } }
-  @keyframes fade-up { from { opacity: 0; transform: translateY(18px) } to { opacity: 1; transform: none } }
-  @keyframes page-in { from { opacity: 0; transform: translateY(8px) } to { opacity: 1; transform: none } }
-  @keyframes dash { to { stroke-dashoffset: -28 } }
-  @keyframes glow-pulse {
-    0%, 100% { box-shadow: 0 0 0 0 color-mix(in oklch, var(--primary) 0%, transparent) }
-    50% { box-shadow: 0 0 24px -2px color-mix(in oklch, var(--primary) 55%, transparent) }
-  }
-  @keyframes ring { 0% { transform: scale(.85); opacity: .9 } 100% { transform: scale(1.3); opacity: 0 } }
-  @keyframes gradient { 0%, 100% { background-position: 0% 50% } 50% { background-position: 100% 50% } }
-  @keyframes sheen { from { background-position: 120% 0 } to { background-position: -100% 0 } }
-  @keyframes row-flash { from { background-color: color-mix(in oklch, var(--primary) 22%, transparent) } to { background-color: transparent } }
+  @keyframes skeleton { from { opacity: 1 } to { opacity: .5 } }
+  @keyframes row-flash { 0%, 25% { background-color: var(--ledger-wash) } 100% { background-color: transparent } }
 }
-
-/* Scroll reveal (see components/Reveal.tsx). */
-.reveal {
-  opacity: 0; transform: translateY(26px);
-  transition: opacity .8s cubic-bezier(.2, .75, .2, 1) var(--d, 0ms), transform .8s cubic-bezier(.2, .75, .2, 1) var(--d, 0ms),
-              translate .3s ease, border-color .3s ease, box-shadow .3s ease;
-}
-.reveal.is-visible { opacity: 1; transform: none; }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     animation-duration: .01ms !important; animation-iteration-count: 1 !important;
     transition-duration: .01ms !important; transition-delay: 0s !important;
   }
-  .reveal { opacity: 1; transform: none; }
 }
