@@ -10,7 +10,7 @@ import { ChainIcon } from '@/components/brand/tokens'
 import { LoadError, Notice } from '@/components/feedback'
 import { PageHeader, Title } from '@/components/PageHeader'
 import { Button } from '@/components/ui/button'
-import { Card, CardContent } from '@/components/ui/card'
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Field, Input, InputWithSuffix } from '@/components/ui/input'
 import { Skeleton } from '@/components/ui/skeleton'
 import { useNow } from '@/hooks/use-now'
@@ -50,7 +50,7 @@ const savedAddress = (user: User, chain: Chain) => (chain === 'ethereum' ? user.
 export default function OrderNew() {
   const config = useQuery({ queryKey: keys.orderConfig, queryFn: api.orderConfig, staleTime: 60_000 })
   return (
-    <div className="animate-page-in">
+    <div>
       <Title>New order</Title>
       <PageHeader
         back={{ to: '/dashboard', label: 'My orders' }}
@@ -59,7 +59,7 @@ export default function OrderNew() {
       />
       {config.error ? <LoadError error={config.error} onRetry={() => config.refetch()} />
         : config.data ? <OrderForm cfg={config.data} />
-        : <div className="grid gap-6 lg:grid-cols-[1fr_22rem]"><Skeleton className="h-[34rem] rounded-xl" /><Skeleton className="h-80 rounded-xl" /></div>}
+        : <div className="grid gap-6 lg:grid-cols-[1fr_22rem]"><Skeleton className="h-[34rem] rounded-lg" /><Skeleton className="h-80 rounded-lg" /></div>}
     </div>
   )
 }
@@ -123,7 +123,7 @@ function OrderForm({ cfg }: { cfg: OrderConfig }) {
 
           {/* Route: two chains, so choosing one side decides the other */}
           <div>
-            <p className="text-sm font-medium text-foreground/90">Route</p>
+            <p className="text-[13px] font-medium text-ink">Route</p>
             <div className="relative mt-1.5 grid gap-2 sm:grid-cols-2 sm:gap-3">
               <ChainSide caption="You send from" chain={fromChain} className="sm:pr-8" />
               <ChainSide caption="You receive on" chain={toChain} className="sm:pl-8" />
@@ -131,7 +131,7 @@ function OrderForm({ cfg }: { cfg: OrderConfig }) {
                 type="button"
                 onClick={flip}
                 aria-label={`Swap direction. Currently ${CHAINS[fromChain].label} to ${CHAINS[toChain].label}.`}
-                className="absolute right-4 top-1/2 grid size-10 -translate-y-1/2 place-items-center rounded-full border border-primary/50 bg-popover text-primary shadow-[0_0_20px_-6px_var(--primary)] outline-none transition-transform hover:rotate-180 focus-visible:ring-[3px] focus-visible:ring-ring/50 sm:left-1/2 sm:right-auto sm:-translate-x-1/2 sm:rotate-90 sm:hover:rotate-[270deg]"
+                className="absolute right-3 top-1/2 grid size-11 -translate-y-1/2 place-items-center rounded-md border border-rule-strong bg-surface-2 text-ink transition-colors duration-[120ms] hover:bg-surface-3 sm:left-1/2 sm:right-auto sm:size-10 sm:-translate-x-1/2 sm:[&_svg]:rotate-90"
               >
                 <ArrowDownUp className="size-4" aria-hidden />
               </button>
@@ -142,7 +142,7 @@ function OrderForm({ cfg }: { cfg: OrderConfig }) {
             <Field label="You send" error={errors.amount?.message} hint={`Between ${fmt(cfg.min)} and ${fmt(cfg.max)} USDT.`}>
               {(a11y) => (
                 <InputWithSuffix
-                  suffix="USDT" placeholder="0" className="text-lg font-semibold tabular-nums" {...a11y} {...amountField}
+                  suffix="USDT" placeholder="0" className="num text-[17px] font-medium" {...a11y} {...amountField}
                   onChange={(e) => { void amountField.onChange(e); if (spread !== null) applySpread(spread, e.target.value) }}
                 />
               )}
@@ -154,7 +154,7 @@ function OrderForm({ cfg }: { cfg: OrderConfig }) {
             >
               {(a11y) => (
                 <InputWithSuffix
-                  suffix="USDT" placeholder="0" className="text-lg font-semibold tabular-nums" {...a11y} {...minField}
+                  suffix="USDT" placeholder="0" className="num text-[17px] font-medium" {...a11y} {...minField}
                   onChange={(e) => { setSpread(null); void minField.onChange(e) }}
                 />
               )}
@@ -185,8 +185,8 @@ function OrderForm({ cfg }: { cfg: OrderConfig }) {
                 <div className="flex flex-wrap items-center gap-2">
                   {EXPIRIES.map((m) => <Chip key={m} active={Number(expiry) === m} onClick={() => setValue('expiry', String(m), { shouldValidate: true })}>{formatMinutes(m)}</Chip>)}
                   <div className="relative w-36">
-                    <Input inputMode="numeric" className="h-9 pr-16 text-sm tabular-nums" {...a11y} {...register('expiry')} aria-label="Minutes the order stays open" />
-                    <span className="pointer-events-none absolute inset-y-0 right-3 flex items-center text-xs text-muted-foreground">minutes</span>
+                    <Input inputMode="numeric" className="num h-9 pr-[4.5rem] text-sm" {...a11y} {...register('expiry')} aria-label="Minutes the order stays open" />
+                    <span className="mono-caps pointer-events-none absolute inset-y-0 right-3 flex items-center text-ink-3">minutes</span>
                   </div>
                 </div>
               )}
@@ -202,11 +202,11 @@ function OrderForm({ cfg }: { cfg: OrderConfig }) {
 
 function ChainSide({ caption, chain, className }: { caption: string; chain: Chain; className?: string }) {
   return (
-    <div className={cn('flex items-center gap-3 rounded-xl border bg-background/40 p-3.5', className)}>
-      <ChainIcon chain={chain} className="size-10" />
+    <div className={cn('flex items-center gap-3 rounded-md border border-rule bg-background px-3.5 py-3', className)}>
+      <ChainIcon chain={chain} className="size-6" />
       <div className="min-w-0">
-        <p className="text-xs text-muted-foreground">{caption}</p>
-        <p className="font-semibold">{CHAINS[chain].label} <span className="text-xs font-medium text-muted-foreground">USDT · {CHAINS[chain].standard}</span></p>
+        <p className="mono-caps text-ink-3">{caption}</p>
+        <p className="mt-0.5 font-medium text-ink">{CHAINS[chain].label} <span className="mono-caps ml-1 text-ink-3">USDT · {CHAINS[chain].standard}</span></p>
       </div>
     </div>
   )
@@ -215,12 +215,13 @@ function ChainSide({ caption, chain, className }: { caption: string; chain: Chai
 function ChipRow({ label, className, children }: { label: string; className?: string; children: ReactNode }) {
   return (
     <div className={cn('flex flex-wrap items-center gap-2', className)}>
-      <span className="text-[13px] text-muted-foreground">{label}</span>
+      <span className="text-[13px] text-ink-2">{label}</span>
       {children}
     </div>
   )
 }
 
+/** A preset. The chosen one is filled and ruled in ink; ledger green is kept for the publish button. */
 function Chip({ active, onClick, children }: { active: boolean; onClick: () => void; children: ReactNode }) {
   return (
     <button
@@ -228,8 +229,9 @@ function Chip({ active, onClick, children }: { active: boolean; onClick: () => v
       onClick={onClick}
       aria-pressed={active}
       className={cn(
-        'h-8 rounded-full border px-3 text-[13px] font-medium outline-none transition-colors focus-visible:ring-[3px] focus-visible:ring-ring/50',
-        active ? 'border-primary/60 bg-primary/15 text-primary' : 'border-input bg-background/40 text-foreground/80 hover:border-primary/40 hover:text-foreground',
+        // Drawn 36px high; the invisible ::after makes it 44px to the touch.
+        'relative h-9 rounded-md border px-3 text-[13px] font-medium transition-colors duration-[120ms] after:absolute after:inset-x-0 after:-inset-y-1',
+        active ? 'border-ink bg-surface-3 text-ink' : 'border-rule-strong text-ink-2 hover:bg-surface-2 hover:text-ink',
       )}
     >
       {children}
@@ -244,21 +246,20 @@ function Summary({ cfg, fromChain, sending, receiving, minutes, loading }: {
   const toChain = otherChain(fromChain)
   const validWindow = minutes >= 5 && minutes <= 1440
   return (
-    <Card className="lg:sticky lg:top-24">
-      <CardContent className="grid gap-5">
-        <h2 className="text-base font-semibold">Summary</h2>
-        <dl className="grid gap-3.5 text-sm">
-          <Line term="You send"><ChainIcon chain={fromChain} className="size-5" /> {fmt(sending)} USDT</Line>
-          <Line term="You receive at least"><ChainIcon chain={toChain} className="size-5" /> <span className="text-primary">{fmt(receiving)} USDT</span></Line>
-          <Line term="Open for bids until">
-            <Clock className="size-4 text-muted-foreground" aria-hidden />
-            {validWindow ? formatTime(new Date(now + minutes * 60_000).toISOString()) : '–'}
-          </Line>
-        </dl>
-        <ul className="grid gap-2.5 border-t pt-4 text-[13px] leading-snug text-muted-foreground">
-          <li className="flex gap-2.5"><ShieldCheck className="mt-px size-4 shrink-0 text-primary/80" aria-hidden /> Nothing is locked until you accept a bid.</li>
-          <li className="flex gap-2.5"><Clock className="mt-px size-4 shrink-0 text-primary/80" aria-hidden /> After accepting you have {formatMinutes(cfg.lockMinutes)} to lock funds; the trader then has {formatMinutes(cfg.deliveryMinutes)} to deliver.</li>
-          <li className="flex gap-2.5"><Info className="mt-px size-4 shrink-0 text-primary/80" aria-hidden /> The {fmtPercent(cfg.feePercent)}% platform fee comes out of the trader's payout. You receive exactly the bid you accept.</li>
+    <Card className="lg:sticky lg:top-[5.5rem]">
+      <CardHeader><CardTitle>Summary</CardTitle></CardHeader>
+      <dl>
+        <Line term="You send"><ChainIcon chain={fromChain} /> {fmt(sending)} USDT</Line>
+        <Line term="You receive at least"><ChainIcon chain={toChain} /> {fmt(receiving)} USDT</Line>
+        <Line term="Open for bids until">
+          {validWindow ? formatTime(new Date(now + minutes * 60_000).toISOString()) : '–'}
+        </Line>
+      </dl>
+      <CardContent className="grid gap-5 border-t border-rule">
+        <ul className="grid gap-2.5 text-[13px] leading-snug text-ink-2">
+          <li className="flex gap-2.5"><ShieldCheck className="mt-px size-4 shrink-0 text-ink-3" aria-hidden /> Nothing is locked until you accept a bid.</li>
+          <li className="flex gap-2.5"><Clock className="mt-px size-4 shrink-0 text-ink-3" aria-hidden /> After accepting you have {formatMinutes(cfg.lockMinutes)} to lock funds; the trader then has {formatMinutes(cfg.deliveryMinutes)} to deliver.</li>
+          <li className="flex gap-2.5"><Info className="mt-px size-4 shrink-0 text-ink-3" aria-hidden /> The {fmtPercent(cfg.feePercent)}% platform fee comes out of the trader's payout. You receive exactly the bid you accept.</li>
         </ul>
         <Button type="submit" size="lg" className="w-full" loading={loading}>{!loading && <Send />} Publish order</Button>
       </CardContent>
@@ -266,11 +267,12 @@ function Summary({ cfg, fromChain, sending, receiving, minutes, loading }: {
   )
 }
 
+/** A ruled row of the summary: mono label on the left, mono figure on the right. */
 function Line({ term, children }: { term: string; children: ReactNode }) {
   return (
-    <div className="flex items-center justify-between gap-4">
-      <dt className="text-muted-foreground">{term}</dt>
-      <dd className="flex items-center gap-2 font-semibold tabular-nums">{children}</dd>
+    <div className="flex items-center justify-between gap-4 border-b border-rule px-5 py-3 last:border-b-0">
+      <dt className="mono-caps text-ink-3">{term}</dt>
+      <dd className="num flex items-center gap-2 text-sm font-medium text-ink">{children}</dd>
     </div>
   )
 }
