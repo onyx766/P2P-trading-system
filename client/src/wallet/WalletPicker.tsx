@@ -83,7 +83,7 @@ export function Options({ chain, options, onAddress }: { chain: Chain; options: 
         </Notice>
         <a
           href={install.url} target="_blank" rel="noreferrer noopener"
-          className="inline-flex items-center gap-2 justify-self-start rounded-sm text-sm font-semibold text-primary outline-none hover:underline focus-visible:ring-[3px] focus-visible:ring-ring/50"
+          className="inline-flex items-center gap-2 justify-self-start rounded-sm text-sm font-medium text-ink underline decoration-rule-strong underline-offset-4 transition-colors duration-[120ms] hover:text-ledger hover:decoration-ledger"
         >
           Get {install.name} <ExternalLink className="size-4" aria-hidden />
         </a>
@@ -111,20 +111,21 @@ export function Options({ chain, options, onAddress }: { chain: Chain; options: 
           <li key={option.key}>
             <button
               type="button" onClick={() => pick(option)} disabled={busy !== null}
-              className="flex w-full items-center gap-3 rounded-xl border bg-background/40 p-3 text-left outline-none transition-colors hover:border-primary/50 hover:bg-accent/60 focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:opacity-60"
+              className="flex min-h-14 w-full items-center gap-3 rounded-md border border-rule-strong bg-background p-2.5 text-left transition-colors duration-[120ms] hover:bg-surface-3 disabled:opacity-60"
             >
-              <span className="grid size-10 shrink-0 place-items-center overflow-hidden rounded-lg bg-accent">
-                {option.icon ? <img src={option.icon} alt="" className="size-full object-cover" /> : <Wallet className="size-5 text-muted-foreground" aria-hidden />}
+              {/* The wallet's own logo, as the wallet supplies it. */}
+              <span className="grid size-9 shrink-0 place-items-center overflow-hidden rounded-sm">
+                {option.icon ? <img src={option.icon} alt="" className="size-full object-cover" /> : <Wallet className="size-4 text-ink-3" aria-hidden />}
               </span>
-              <span className="min-w-0 flex-1 truncate font-medium">{option.name}</span>
+              <span className="min-w-0 flex-1 truncate font-medium text-ink">{option.name}</span>
               {busy === option.key
-                ? <span className="flex items-center gap-2 text-xs text-muted-foreground"><LoaderCircle className="size-4 animate-spin" aria-hidden /> Check your wallet</span>
-                : <span className="text-xs text-muted-foreground">Connect</span>}
+                ? <span className="flex items-center gap-2 text-xs text-ink-2"><LoaderCircle className="size-4 animate-spin" aria-hidden /> Check your wallet</span>
+                : <span className="mono-caps text-ink-3">Connect</span>}
             </button>
           </li>
         ))}
       </ul>
-      <p className="text-xs leading-relaxed text-muted-foreground">To use a different account, switch to it inside your wallet first.</p>
+      <p className="text-xs leading-relaxed text-ink-3">To use a different account, switch to it inside your wallet first.</p>
     </div>
   )
 }

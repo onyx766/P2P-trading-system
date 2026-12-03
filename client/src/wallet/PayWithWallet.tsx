@@ -67,8 +67,8 @@ function Pay({ pay, amount, onHash, chainId }: Props & { chainId: SupportedChain
           {step === null && <Wallet />}
           {step === 'network' ? `Switch to ${chainName(chainId)} in your wallet…` : step === 'confirm' ? 'Confirm in your wallet…' : 'Pay from wallet'}
         </Button>
-        <span className="text-[13px] text-muted-foreground">
-          {connection.address ? <>from <span className="font-mono text-foreground/90">{shorten(connection.address, 6, 4)}</span> on {chainName(chainId)}</> : `or send it yourself and paste the hash below`}
+        <span className="text-[13px] text-ink-3">
+          {connection.address ? <>from <span className="num text-ink">{shorten(connection.address, 6, 4)}</span> on {chainName(chainId)}</> : `or send it yourself and paste the hash below`}
         </span>
       </div>
       {error && <Notice tone="danger" role="alert">{error}</Notice>}
