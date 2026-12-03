@@ -1,0 +1,1 @@
+var e=/^\d+(\.\d{1,6})?$/;function t(e){let[t,...n]=e.replace(/,/g,``).replace(/[^\d.]/g,``).split(`.`);return n.length?`${t}.${n.join(``).slice(0,6)}`:t}function n(e){return{...e,inputMode:`decimal`,autoComplete:`off`,onChange:n=>(n.target.value=t(n.target.value),e.onChange(n))}}var r=e=>String(Number(e.toFixed(6)));export{r as i,t as n,n as r,e as t};

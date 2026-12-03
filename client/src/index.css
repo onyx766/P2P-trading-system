@@ -1,0 +1,204 @@
+/* P2P Swap design system: Tailwind v4 with shadcn/ui-style theme tokens.
+   One dark theme: deep navy "space" surfaces, glass cards, and a teal primary. */
+@import "tailwindcss" source(none);
+@import "tw-animate-css";
+@source "./";
+@source "../index.html";
+
+@custom-variant dark (&:is(.dark *));
+
+:root {
+  color-scheme: dark;
+  --radius: 0.75rem;
+  --background: oklch(0.155 0.035 252);
+  --foreground: oklch(0.97 0.01 240);
+  --card: oklch(0.2 0.04 250 / 0.72);
+  --card-foreground: oklch(0.97 0.01 240);
+  --popover: oklch(0.205 0.04 250);
+  --popover-foreground: oklch(0.97 0.01 240);
+  --primary: oklch(0.84 0.15 182);
+  --primary-foreground: oklch(0.2 0.04 220);
+  --secondary: oklch(0.26 0.04 250);
+  --secondary-foreground: oklch(0.97 0.01 240);
+  --muted: oklch(0.26 0.04 250);
+  --muted-foreground: oklch(0.76 0.025 245);
+  --accent: oklch(0.28 0.05 240);
+  --accent-foreground: oklch(0.97 0.01 240);
+  --destructive: oklch(0.65 0.2 25);
+  --success: oklch(0.8 0.16 158);
+  --warning: oklch(0.83 0.14 82);
+  --border: oklch(0.42 0.05 240 / 0.45);
+  --input: oklch(0.42 0.05 240 / 0.6);
+  --ring: oklch(0.84 0.15 182);
+}
+
+@theme inline {
+  --font-sans: "Inter Variable", "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-mono: ui-monospace, "SF Mono", "JetBrains Mono", Menlo, Consolas, monospace;
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+    scrollbar-width: thin;
+    scrollbar-color: oklch(0.42 0.05 240 / 0.6) transparent;
+  }
+  html { -webkit-text-size-adjust: 100%; }
+  body { @apply bg-background font-sans text-foreground antialiased; overflow-x: clip; }
+  ::selection { background: color-mix(in oklch, var(--primary) 32%, transparent); }
+  button, [role="button"], summary { cursor: pointer; }
+  button:disabled { cursor: not-allowed; }
+
+  /* Browsers paint autofilled inputs pale yellow or white; keep them on-theme. */
+  input:-webkit-autofill, input:-webkit-autofill:hover, input:-webkit-autofill:focus {
+    -webkit-text-fill-color: var(--foreground);
+    caret-color: var(--foreground);
+    box-shadow: 0 0 0 1000px oklch(0.2 0.04 250) inset;
+    transition: background-color 99999s ease-out;
+  }
+  /* Number-style inputs are typed, not stepped. */
+  input[type="number"]::-webkit-inner-spin-button, input[type="number"]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+  input[type="number"] { -moz-appearance: textfield; appearance: textfield; }
+
+}
+
+@layer components {
+  /* Light sweep across primary buttons on hover. */
+  .btn-sweep { position: relative; overflow: hidden; isolation: isolate; }
+  .btn-sweep::after {
+    content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+    background: linear-gradient(110deg, transparent 30%, oklch(1 0 0 / .5) 50%, transparent 70%);
+    translate: -120% 0; transition: translate .7s ease;
+  }
+  .btn-sweep:hover::after { translate: 120% 0; }
+
+  /* Glass surface used by every card, panel and popover. */
+  .glass {
+    @apply border bg-card text-card-foreground backdrop-blur-md;
+    box-shadow: inset 0 1px 0 0 oklch(1 0 0 / 0.05), 0 8px 30px -18px oklch(0 0 0 / 0.6);
+  }
+
+  /* Cards that lift on hover. */
+  .lift { transition: translate .3s ease, border-color .3s ease, box-shadow .3s ease; }
+  .lift:hover {
+    translate: 0 -4px;
+    border-color: color-mix(in oklch, var(--primary) 50%, transparent);
+    box-shadow: 0 12px 40px -16px color-mix(in oklch, var(--primary) 55%, transparent);
+  }
+}
+
+@layer utilities {
+  .text-glow { text-shadow: 0 0 28px color-mix(in oklch, var(--primary) 45%, transparent); }
+  .glow-ring {
+    box-shadow: 0 0 0 1px color-mix(in oklch, var(--primary) 55%, transparent),
+                0 0 40px -8px color-mix(in oklch, var(--primary) 55%, transparent);
+  }
+  .bg-space {
+    background:
+      radial-gradient(1px 1px at 12% 18%, oklch(1 0 0 / .55) 50%, transparent 51%),
+      radial-gradient(1px 1px at 33% 72%, oklch(1 0 0 / .35) 50%, transparent 51%),
+      radial-gradient(1.5px 1.5px at 58% 12%, oklch(1 0 0 / .5) 50%, transparent 51%),
+      radial-gradient(1px 1px at 77% 46%, oklch(1 0 0 / .4) 50%, transparent 51%),
+      radial-gradient(1px 1px at 88% 82%, oklch(1 0 0 / .35) 50%, transparent 51%),
+      radial-gradient(1.5px 1.5px at 22% 52%, oklch(1 0 0 / .3) 50%, transparent 51%),
+      radial-gradient(60% 50% at 70% 10%, oklch(0.45 0.12 230 / .35), transparent 70%),
+      radial-gradient(50% 40% at 10% 40%, oklch(0.4 0.1 220 / .25), transparent 70%);
+  }
+  /* Calmer backdrop for the signed-in app: the same sky, without the moving parts. */
+  .bg-app {
+    background:
+      radial-gradient(1px 1px at 14% 22%, oklch(1 0 0 / .4) 50%, transparent 51%),
+      radial-gradient(1px 1px at 41% 64%, oklch(1 0 0 / .25) 50%, transparent 51%),
+      radial-gradient(1.5px 1.5px at 67% 16%, oklch(1 0 0 / .35) 50%, transparent 51%),
+      radial-gradient(1px 1px at 86% 58%, oklch(1 0 0 / .3) 50%, transparent 51%),
+      radial-gradient(1px 1px at 93% 88%, oklch(1 0 0 / .22) 50%, transparent 51%),
+      radial-gradient(70% 45% at 78% -8%, oklch(0.45 0.12 225 / .34), transparent 70%),
+      radial-gradient(55% 40% at 0% 12%, oklch(0.42 0.1 200 / .2), transparent 70%),
+      radial-gradient(60% 45% at 50% 115%, oklch(0.4 0.1 250 / .22), transparent 70%);
+  }
+  .planet {
+    background: radial-gradient(circle at 50% 0%, oklch(0.5 0.12 225 / .55), oklch(0.2 0.05 250 / .9) 45%, transparent 70%);
+    box-shadow: inset 0 2px 0 0 oklch(0.85 0.12 200 / .55), 0 -10px 80px -10px oklch(0.75 0.14 200 / .45);
+  }
+  /* Lets CSS transforms on SVG children rotate/scale around their own centre. */
+  .svg-box { transform-box: fill-box; transform-origin: center; }
+  .text-shimmer {
+    background: linear-gradient(90deg, var(--primary), oklch(0.9 0.1 200), var(--primary)) 0 0 / 200% 100%;
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+  }
+  /* Loading placeholder with a slow light sweep. */
+  .skeleton {
+    border-radius: var(--radius-md);
+    background: linear-gradient(100deg, oklch(0.3 0.04 250 / .45) 30%, oklch(0.4 0.05 245 / .5) 50%, oklch(0.3 0.04 250 / .45) 70%) 0 0 / 220% 100%;
+    animation: var(--animate-sheen);
+  }
+  .pb-safe { padding-bottom: env(safe-area-inset-bottom, 0px); }
+}
+
+/* ───────────── Motion ─────────────
+   Keyframes are Tailwind theme tokens, so they are usable as animate-float, animate-fade-up, ...
+   Everything here is switched off under prefers-reduced-motion (bottom of file). */
+@theme {
+  --animate-float: float 6s ease-in-out infinite;
+  --animate-fade-up: fade-up .8s cubic-bezier(.2, .75, .2, 1) both;
+  --animate-page-in: page-in .45s cubic-bezier(.2, .75, .2, 1) both;
+  --animate-dash: dash 1.6s linear infinite;
+  --animate-glow-pulse: glow-pulse 2.8s ease-in-out infinite;
+  --animate-ring: ring 3.2s ease-out infinite;
+  --animate-gradient: gradient 6s ease-in-out infinite;
+  --animate-sheen: sheen 1.6s ease-in-out infinite;
+  --animate-row-flash: row-flash 2.4s ease-out both;
+
+  @keyframes float { 0%, 100% { transform: translateY(0) } 50% { transform: translateY(-10px) } }
+  @keyframes fade-up { from { opacity: 0; transform: translateY(18px) } to { opacity: 1; transform: none } }
+  @keyframes page-in { from { opacity: 0; transform: translateY(8px) } to { opacity: 1; transform: none } }
+  @keyframes dash { to { stroke-dashoffset: -28 } }
+  @keyframes glow-pulse {
+    0%, 100% { box-shadow: 0 0 0 0 color-mix(in oklch, var(--primary) 0%, transparent) }
+    50% { box-shadow: 0 0 24px -2px color-mix(in oklch, var(--primary) 55%, transparent) }
+  }
+  @keyframes ring { 0% { transform: scale(.85); opacity: .9 } 100% { transform: scale(1.3); opacity: 0 } }
+  @keyframes gradient { 0%, 100% { background-position: 0% 50% } 50% { background-position: 100% 50% } }
+  @keyframes sheen { from { background-position: 120% 0 } to { background-position: -100% 0 } }
+  @keyframes row-flash { from { background-color: color-mix(in oklch, var(--primary) 22%, transparent) } to { background-color: transparent } }
+}
+
+/* Scroll reveal (see components/Reveal.tsx). */
+.reveal {
+  opacity: 0; transform: translateY(26px);
+  transition: opacity .8s cubic-bezier(.2, .75, .2, 1) var(--d, 0ms), transform .8s cubic-bezier(.2, .75, .2, 1) var(--d, 0ms),
+              translate .3s ease, border-color .3s ease, box-shadow .3s ease;
+}
+.reveal.is-visible { opacity: 1; transform: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: .01ms !important; animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important; transition-delay: 0s !important;
+  }
+  .reveal { opacity: 1; transform: none; }
+}

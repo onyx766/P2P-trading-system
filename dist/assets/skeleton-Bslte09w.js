@@ -1,0 +1,1 @@
+import{t as e}from"./utils-DuuQf7gI.js";import{r as t}from"./react-BvjANnJ_.js";var n=t();function r({className:t,...r}){return(0,n.jsx)(`div`,{"aria-hidden":!0,className:e(`skeleton h-4`,t),...r})}export{r as t};
