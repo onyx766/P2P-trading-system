@@ -37,10 +37,10 @@ const toForm = (v: PlatformSettings): Values => ({
 export default function Settings() {
   const { data, error, refetch } = useQuery({ queryKey: keys.adminSettings, queryFn: api.adminSettings })
   return (
-    <div className="animate-page-in mx-auto max-w-2xl">
+    <div className="mx-auto max-w-2xl">
       <Title>Settings</Title>
       <PageHeader title="Platform settings" description="Fees, order limits and the time windows of every trade. Changes apply to new orders and new steps, not to deadlines already running." />
-      {error ? <LoadError error={error} onRetry={() => refetch()} /> : data ? <SettingsForm values={data.values} /> : <Skeleton className="h-[30rem] rounded-xl" />}
+      {error ? <LoadError error={error} onRetry={() => refetch()} /> : data ? <SettingsForm values={data.values} /> : <Skeleton className="h-[30rem] rounded-lg" />}
     </div>
   )
 }
@@ -85,7 +85,7 @@ function SettingsForm({ values }: { values: PlatformSettings }) {
               {field('delivery_minutes', 'Time to deliver', 'min', 'For the trader, after the lock. Missing it opens a dispute.')}
             </div>
           </Group>
-          <div className="flex flex-wrap items-center gap-3 border-t pt-6">
+          <div className="flex flex-wrap items-center gap-3 border-t border-rule pt-6">
             <Button type="submit" loading={save.isPending} disabled={!isDirty}>{!save.isPending && <Save />} Save settings</Button>
             {isDirty && <Button variant="ghost" onClick={() => reset()} disabled={save.isPending}>Discard</Button>}
           </div>
@@ -100,7 +100,7 @@ function NumberField({ name, label, suffix, hint, error, register }: {
 }) {
   return (
     <Field label={label} hint={hint} error={error}>
-      {(a11y) => <InputWithSuffix suffix={suffix} className="tabular-nums" {...a11y} {...decimalField(register(name))} />}
+      {(a11y) => <InputWithSuffix suffix={suffix} className="num" {...a11y} {...decimalField(register(name))} />}
     </Field>
   )
 }
@@ -108,7 +108,7 @@ function NumberField({ name, label, suffix, hint, error, register }: {
 function Group({ title, children }: { title: string; children: ReactNode }) {
   return (
     <section className="grid gap-5">
-      <h2 className="text-base font-semibold">{title}</h2>
+      <h2 className="text-base font-semibold text-ink">{title}</h2>
       {children}
     </section>
   )

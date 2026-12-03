@@ -9,7 +9,7 @@ import { Badge } from '@/components/ui/badge'
 import { Card } from '@/components/ui/card'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Skeleton } from '@/components/ui/skeleton'
-import { Table, TBody, Td, Th, THead, Tr } from '@/components/ui/table'
+import { figureClass as figure, rowLinkClass as rowLink, Table, TBody, Td, Th, THead, Tr } from '@/components/ui/table'
 import { api } from '@/lib/api'
 import { fmt, formatDateTime, plural } from '@/lib/format'
 import { keys } from '@/lib/query'
@@ -29,7 +29,7 @@ export default function Orders() {
   const orders = data?.orders ?? []
 
   return (
-    <div className="animate-page-in">
+    <div>
       <Title>All orders</Title>
       <PageHeader
         title="All orders"
@@ -45,30 +45,30 @@ export default function Orders() {
         }
       />
       {error ? <LoadError error={error} onRetry={() => refetch()} />
-        : isPending ? <Skeleton className="h-96 rounded-xl" />
+        : isPending ? <Skeleton className="h-96 rounded-lg" />
         : orders.length === 0 ? (
           <Card><EmptyState icon={ClipboardList} title="No orders here">{status ? `There are no orders with status "${ORDER_STATUS[status].label}".` : 'No orders have been posted yet.'}</EmptyState></Card>
         ) : (
-          <Card className={cn('overflow-hidden transition-opacity', isPlaceholderData && 'opacity-60')}>
+          <Card className={cn('overflow-hidden transition-opacity duration-200', isPlaceholderData && 'opacity-60')}>
             <Table>
               <THead>
                 <Tr><Th>Order</Th><Th>User</Th><Th>Route</Th><Th className="text-right">Amount</Th><Th>Status</Th><Th>Created</Th><Th><span className="sr-only">Open</span></Th></Tr>
               </THead>
               <TBody>
                 {orders.map((o) => (
-                  <Tr key={o.id} className="group relative hover:bg-white/[0.035]">
-                    <Td><Link to={`/orders/${o.id}`} className="font-semibold outline-none after:absolute after:inset-0 focus-visible:underline">#{o.id}</Link></Td>
-                    <Td className="max-w-56 truncate text-muted-foreground">{o.userEmail}</Td>
+                  <Tr key={o.id} className="group relative hover:bg-surface-2">
+                    <Td><Link to={`/orders/${o.id}`} className={rowLink}>#{o.id}</Link></Td>
+                    <Td className="max-w-56 truncate text-ink-2">{o.userEmail}</Td>
                     <Td><RoutePair from={o.fromChain} to={o.toChain} compact /></Td>
-                    <Td className="text-right font-medium tabular-nums">{fmt(o.amount)}</Td>
+                    <Td className={cn(figure, 'text-ink')}>{fmt(o.amount)}</Td>
                     <Td>
-                      <span className="flex items-center gap-2">
+                      <span className="flex items-center gap-3">
                         <OrderStatusBadge status={o.status} />
-                        {o.status === 'COMPLETED' && !o.payoutTx && <Badge tone="amber">Payout due</Badge>}
+                        {o.status === 'COMPLETED' && !o.payoutTx && <Badge tone="caution">Payout due</Badge>}
                       </span>
                     </Td>
-                    <Td className="whitespace-nowrap text-muted-foreground">{formatDateTime(o.createdAt)}</Td>
-                    <Td className="w-10 text-right"><ChevronRight className="ml-auto size-4 text-muted-foreground transition-transform group-hover:translate-x-0.5 group-hover:text-primary" aria-hidden /></Td>
+                    <Td className="num whitespace-nowrap text-[13px] text-ink-2">{formatDateTime(o.createdAt)}</Td>
+                    <Td className="w-10 text-right"><ChevronRight className="ml-auto size-4 text-ink-3 transition-colors duration-[120ms] group-hover:text-ink" aria-hidden /></Td>
                   </Tr>
                 ))}
               </TBody>
