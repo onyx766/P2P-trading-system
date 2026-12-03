@@ -23,10 +23,11 @@ const site = () => ({
 });
 
 // Who is signed in (null if nobody). The app asks this once when it loads.
+// `demo` is public on purpose: in demo mode transfers are not checked on-chain, and the website says so.
 router.get('/session', (req, res) => res.json({
   user: req.user ? J.user(req.user) : null,
   site: site(),
-  demo: req.user ? isMock() : false
+  demo: isMock()
 }));
 
 router.post('/register', (req, res) => {

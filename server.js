@@ -61,7 +61,14 @@ app.use('/api', api);
 async function serveFrontend() {
   if (dev) {
     const { createServer } = await import('vite');
-    const vite = await createServer({ server: { middlewareMode: true, hmr: { server } }, appType: 'spa' });
+    const vite = await createServer({
+      server: { middlewareMode: true, hmr: { server } },
+      appType: 'spa',
+      // Two dev servers on one checkout must not share Vite's library cache, or each breaks the other's pages
+      // when it re-prepares libraries. Set VITE_CACHE_DIR (for example node_modules/.vite-3000) on the second one.
+      // Resolved from the project folder; Vite on its own would resolve it from client/.
+      ...(process.env.VITE_CACHE_DIR && { cacheDir: path.resolve(__dirname, process.env.VITE_CACHE_DIR) }),
+    });
     app.use(vite.middlewares);
     return;
   }
