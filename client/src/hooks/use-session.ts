@@ -46,7 +46,7 @@ export function useLogout() {
     onSuccess: () => {
       signedOutOnPurpose = true
       const current = queryClient.getQueryData<Session>(keys.session)
-      if (current) resetCache({ ...current, user: null, demo: false })
+      if (current) resetCache({ ...current, user: null })
     },
   })
 }

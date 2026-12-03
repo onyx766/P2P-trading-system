@@ -28,8 +28,8 @@ const AdminSettings = lazy(() => import('./pages/admin/Settings'))
 
 function Splash() {
   return (
-    <div className="bg-space grid min-h-dvh place-items-center" role="status" aria-label="Loading P2P Swap">
-      <LogoMark className="size-14 animate-pulse" />
+    <div className="grid min-h-dvh place-items-center bg-background" role="status" aria-label="Loading P2P Swap">
+      <LogoMark className="size-10 animate-pulse" />
     </div>
   )
 }
@@ -40,11 +40,11 @@ function Root() {
   if (session.isPending) return <Splash />
   if (session.isError) {
     return (
-      <div className="bg-space grid min-h-dvh place-items-center px-6">
-        <div className="glass w-full max-w-sm rounded-2xl p-8 text-center">
-          <LogoMark className="mx-auto size-11" />
-          <h1 className="mt-4 text-lg font-bold">P2P Swap is not responding</h1>
-          <p className="mt-2 text-sm text-muted-foreground">{errorMessage(session.error)}</p>
+      <div className="grid min-h-dvh place-items-center bg-background px-6">
+        <div className="w-full max-w-sm rounded-lg border border-l-2 border-rule border-l-negative bg-surface-1 p-6">
+          <LogoMark className="size-8" />
+          <h1 className="mt-5 text-lg font-semibold text-ink">P2P Swap is not responding</h1>
+          <p className="mt-2 text-sm leading-relaxed text-ink-2">{errorMessage(session.error)}</p>
           <Button className="mt-5" onClick={() => session.refetch()} loading={session.isFetching}><RefreshCw /> Try again</Button>
         </div>
       </div>
